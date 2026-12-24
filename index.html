@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Holdem koçu</title>
+<meta name="claude:search" content="Telefonda Texas Hold'em strateji antrenörü. Yeni başlayanlar için terimleri sırayla öğreten terimler ve poker matematiği (olasılık, pot oranı, EV, kombinasyon) için 17 üniteli kurs, hesap alıştırmaları, preflop açılış ve 3-bet kararları, postflop durum soruları, pot oranı alıştırmaları, rakip okuma (tell ve bahis kalıpları) rehberi, el aralığı grafikleri ve dokununca açılan poker terimleri sözlüğü içerir. Yeşil çuha poker masası görünümünde. Poker trainer, range chart, poker glossary.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Holdem koçu">
+<meta name="theme-color" content="#0a3524">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a3524;--bg2:#08291c;--ink:#f2f6f1;--mut:#a8c8b6;--rail:#2b1b12;--red:#ff5a4f;--blue:#7cc4ff;--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,7vw,44px);font-weight:800}
+h3{font-size:20px}
+p{margin:0 0 10px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:4px}
+.brand{font:800 17px Archivo,Inter,sans-serif}
+.pill{font-size:13px;font-weight:600;background:rgba(0,0,0,.28);border-radius:99px;padding:4px 12px;color:var(--mut)}
+.pill b{color:var(--ink)}
+.head{padding:14px 0 4px}
+.sub{color:var(--mut);font-size:15px;margin-top:8px}
+.felt{position:relative;aspect-ratio:1.75;width:calc(100% - 56px);max-width:540px;margin:30px auto 10px;border-radius:999px;background:radial-gradient(ellipse at 50% 38%,#1d9160,#0e5a3a 68%,#0a4a2f);border:12px solid var(--rail);box-shadow:inset 0 0 0 2px #5a3a24,inset 0 10px 30px rgba(0,0,0,.35),0 16px 30px rgba(0,0,0,.45)}
+.seat{position:absolute;transform:translate(-50%,-50%);background:#123326;border:2px solid #2f5f49;border-radius:12px;padding:3px 8px;text-align:center;font-size:13px;line-height:1.2;min-width:54px;z-index:2}
+.seat b{display:block}
+.seat span{display:block;color:var(--mut)}
+.seat.me{background:var(--ink);color:#0a3524;border-color:#fff}
+.seat.me span{color:#0a3524}
+.seat.out{opacity:.42}
+.seat.bet span,.seat.vil span{color:var(--red);font-weight:700}
+.seat.vil{border-color:var(--red)}
+.mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px}
+.pot{font-weight:700;font-size:14px;background:rgba(0,0,0,.32);padding:2px 12px;border-radius:99px}
+.board{display:flex;gap:4px}
+.street{font:700 14px Inter;color:#cfe9da;opacity:.8}
+.cd{display:inline-grid;place-items:center;align-content:center;width:34px;height:48px;background:#fff;border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.3);font-weight:800;line-height:1;font-size:17px}
+.cd i{font-style:normal;font-size:16px}
+.cd.big{width:62px;height:88px;font-size:30px;border-radius:9px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.cd.big i{font-size:28px}
+.cd.s{color:#111}.cd.h{color:#d42a2a}.cd.d{color:#1d5fd1}.cd.c{color:#178a3c}
+.hand{display:flex;gap:10px;justify-content:center;margin:20px 0 16px}
+.ctx{font-size:17px}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--red);color:#fff;border-radius:99px;padding:2px 10px;margin-right:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.opt{min-height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#0f4a33;color:var(--ink);font-weight:600;padding:8px 10px;line-height:1.25}
+.opt:hover:not(:disabled){border-color:#fff}
+.opt:disabled{cursor:default}
+.opt.ok{background:#e9f7ee;color:#0a3524;border-color:#fff}
+.opt.no{background:var(--red);border-color:var(--red);color:#fff}
+.opt.dim{opacity:.5}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.fb{margin-top:16px;padding:16px;border-radius:14px;background:var(--bg2)}
+.fb h3{font-size:22px;margin-bottom:8px}
+.fb.good h3{color:#8ff0b5}.fb.bad h3{color:#ff8a80}
+.tip{color:var(--mut)}
+.next{width:100%;min-height:52px;margin-top:14px;border-radius:12px;border:0;background:var(--ink);color:#0a3524;font-weight:700;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;margin-top:8px;max-width:560px}
+.grid i{font-style:normal;font-size:13px;font-weight:600;text-align:center;padding:5px 0;border-radius:3px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+.gR{background:var(--red);color:#fff}.gC{background:var(--blue);color:#06263a}.gF{background:rgba(255,255,255,.06);color:#7fa591}
+.grid .hl{outline:3px solid #fff;outline-offset:-1px;position:relative;z-index:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);margin:12px 0 0}
+.key .kc{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bars{margin:6px 0 12px}
+.bar{margin-bottom:8px;font-size:15px}
+.bar div{height:12px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:3px;overflow:hidden}
+.bar u{display:block;height:100%;border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{min-height:44px;border-radius:99px;border:2px solid rgba(255,255,255,.22);background:transparent;color:var(--ink);padding:6px 14px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:#0a3524;border-color:var(--ink)}
+.big{font:800 clamp(36px,9vw,52px) Archivo,Inter,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stats div{background:var(--bg2);border-radius:12px;padding:12px}
+.stats b{display:block;font:800 28px Archivo,Inter,sans-serif}
+.stats span{font-size:13px;color:var(--mut)}
+details{background:var(--bg2);border-radius:14px;margin-bottom:10px}
+summary{padding:16px;font:700 18px Archivo,Inter,sans-serif;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:44px}
+summary::after{content:"+";font-size:22px;line-height:.9;color:var(--mut)}
+details[open] summary::after{content:"−"}
+details>div{padding:0 16px 14px}
+details ul{padding-left:20px;margin:0 0 10px}
+details li{margin-bottom:6px}
+.rule{background:var(--ink);color:#0a3524;border-radius:10px;padding:10px 12px;font-weight:600;margin:8px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 10px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.reset{min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.22);background:transparent;color:var(--mut);padding:6px 14px;margin-top:6px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#05231a;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{min-height:60px;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;display:grid;place-items:center;gap:2px;padding:6px 2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+nav button[aria-current=page]{color:#fff}
+nav button[aria-current=page] svg{stroke:var(--red)}
+@media (prefers-reduced-motion:no-preference){.fb{animation:up .25s ease-out}@keyframes up{from{opacity:0;transform:translateY(6px)}}}
+.term{all:unset;cursor:pointer;border-bottom:2px dotted rgba(255,255,255,.55)}
+.rule .term{border-bottom-color:rgba(10,53,36,.55)}
+.term:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.seat{cursor:pointer}
+.hint{font-size:14px;color:var(--mut);margin-top:4px}
+#sheet{position:fixed;inset:0;z-index:30}
+.shbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sh{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:#0f4a33;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));max-height:75vh;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.sh h3{font-size:24px;margin-bottom:10px}
+.sh p{font-size:17px}
+.gloss dt{font-weight:700;margin-top:12px}
+.gloss dd{margin:2px 0 0;color:#d6e8de}
+.tl{background:var(--bg2);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.tl h3{font-size:18px;line-height:1.25;margin-bottom:8px}
+.tl p{margin-bottom:6px}
+.tl .do{color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px;font-size:14px;color:var(--mut)}
+.mean{font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px}
+.mG{background:var(--red);color:#fff}.mZ{background:var(--blue);color:#06263a}.mO{background:#d9e6de;color:#0a3524}
+.rel{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.rel i{width:16px;height:8px;border-radius:2px;background:rgba(255,255,255,.15)}
+.rel i.on{background:var(--ink)}
+h2{font-size:24px;margin:22px 0 10px}
+.unit{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--bg2);border:2px solid transparent;border-radius:14px;padding:12px 14px;margin-bottom:8px;color:var(--ink);min-height:60px}
+.unit.cur{border-color:var(--ink)}
+.un{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font:800 16px Archivo,Inter,sans-serif}
+.unit.done .un{background:#8ff0b5;color:#0a3524}
+.unit.cur .un{background:var(--red);color:#fff}
+.ut b{display:block;font-size:17px}.ut small{font-size:14px;color:var(--mut)}
+.lprog{margin:4px 0 14px;font-size:15px;color:var(--mut)}
+.lprog b{color:var(--ink)}
+.lprog div{height:8px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}
+.lprog u{display:block;height:100%;background:var(--red);border-radius:99px}
+.lcard{background:var(--bg2);border-radius:16px;padding:18px 16px}
+.lcard h3{font-size:24px;margin-bottom:12px}
+.lcard p{font-size:17px}
+.lcard .felt{margin:24px auto 22px}
+.lv{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;margin:6px 0 16px}
+.lv>div{display:grid;justify-items:center;gap:6px;font-size:14px;color:var(--mut)}
+#dersler.inunit>:not(#learnBody){display:none}
+.back{min-height:44px;border:0;background:none;color:var(--ink);font-weight:600;padding:0;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><span class="brand">Holdem koçu</span><span class="pill" id="streak">Seri <b>0</b></span></div>
+
+<main>
+<section class="view" id="preflop">
+<div class="head"><h1>Preflop kararları</h1><p class="sub" id="preSub">6 kişilik masa, 100bb stack. Her el aralığın sınırından seçilir.</p><p class="hint">Yeni başladıysan önce Öğren sekmesindeki üniteleri bitir. Noktalı çizgili terimlere ve masadaki koltuklara dokun, anlamı açılır.</p></div>
+<div id="preBody"></div>
+</section>
+
+<section class="view" id="postflop" hidden>
+<div class="head"><h1>Durumlar</h1><p class="sub" id="postSub">Flop, turn ve river kararları. Her biri ev oyunlarında sık çıkan bir durum.</p></div>
+<div id="postBody"></div>
+</section>
+
+<section class="view" id="oranlar" hidden>
+<div class="head"><h1>Pot oranı</h1><p class="sub" id="oddsSub">Outlarını say, gereken equity'i hesapla, karar ver. Rakip all-in, implied odds yok.</p></div>
+<div class="chips" id="oddsMode"></div>
+<div id="oddsBody"></div>
+</section>
+
+<section class="view" id="grafik" hidden>
+<div class="head"><h1>Aralık grafikleri</h1><p class="sub">Sağ üst üçgen suited, sol alt offsuit, köşegen çiftler. 6 kişilik masa ve 100bb için sadeleştirilmiş aralıklar.</p></div>
+<div class="chips" id="chartChips"></div>
+<div id="chartBody"></div>
+</section>
+
+<section class="view" id="okuma" hidden>
+<div class="head"><h1>Rakibi okumak</h1><p class="sub">Bahis kalıpları fiziksel davranışlardan daha güvenilirdir. Tek bir işarete bakarak karar verme: kalıp ile davranış aynı yönü gösteriyorsa güven.</p></div>
+<div class="rule">Önce baseline: oyuncunun sakin, sıradan bir eldeki halini izle. Tell, o normal halden sapmadır. Herkesin baseline'ı farklıdır.</div>
+<div id="tellBody"></div>
+<div class="rule">Kendi tell'lerin de var: her bet'i aynı hızda ve aynı hareketle yap, el sırasında konuşma, kartlarına her flop'ta aynı şekilde bak.</div>
+<p class="note">Bunlar canlı, düşük stake oyunlarda sık görülen eğilimlerdir, kesin kural değildir. Güvenilirlik çubukları genel bir tahmindir.</p>
+</section>
+
+<section class="view" id="dersler" hidden>
+<div class="head"><h1>Öğren</h1><p class="sub">Sıfırdan başla: önce terimler, sonra poker matematiği. 17 kısa ünite, her birinin sonunda 3 soru var. Bitirince alıştırmalara geç.</p></div>
+<div id="learnBody"></div>
+<h2>İstatistikler</h2>
+<div class="stats" id="statBox"></div>
+
+<h2>Strateji notları</h2>
+<p class="sub" style="margin-bottom:12px">Kursu bitirdikten sonra okunacak kısa kurallar.</p>
+<details><summary>Pozisyon her şeydir</summary><div>
+<p>Son konuşan oyuncu rakibin ne yaptığını görerek karar verir: potu küçük tutabilir, değer alabilir, daha ucuza blöf yapabilir. Bu yüzden aynı el pozisyona göre açılış ya da fold olur.</p>
+<div class="rule">UTG'den ellerin ~%17'si, BTN'den ~%45'i açılır. KTo BTN'de raise, UTG'de fold.</div>
+<ul><li>Pozisyonsuz (OOP) oynayacaksan daha güçlü elle gir, potu küçük tut.</li><li>BB'de zaten 1bb koyduğun için oran iyidir, geniş savunursun; ama postflop pozisyonsuz olduğunu unutma.</li><li>SB en kötü pozisyondur: hem pozisyonsuzsun hem arkanda BB var. SB'den call yerine 3-bet ya da fold tercih et.</li></ul>
+</div></details>
+
+<details><summary>Open-limp yok: raise ya da fold</summary><div>
+<p>Pota ilk giren sensen raise et (2.5-3bb). Limp yaparsan herkesin fold etme şansını, c-bet inisiyatifini ve zayıf elleri pottan atma imkânını kaybedersin.</p>
+<div class="rule">Limper'lara karşı izolasyon raise'i: 3bb + her limper için 1bb.</div>
+<ul><li>İki limper var ve BTN'desin: 5bb'ye raise. Ev oyunlarında insanlar çok call ettiği için 6bb de olur.</li><li>Limper arkasından limp (over-limp) sadece küçük çiftler ve suited connector'larla, set ve flush için ucuza girmek amacıyla.</li></ul>
+</div></details>
+
+<details><summary>3-bet: değer ve blöf</summary><div>
+<ul><li><b>Değer:</b> QQ+, AK. Geniş açan oyunculara karşı JJ, TT, AQ, AJs, KQs de eklenir.</li><li><b>Blöf:</b> A5s-A2s ve bazı suited connector'lar. As blokörü rakibin AA/AK olasılığını azaltır, düz ve flush yapabilirler.</li><li><b>Boyut:</b> pozisyondayken açılışın 3 katı, pozisyonsuzken 4 katı.</li></ul>
+<div class="rule">Ev oyunlarında oyuncular 3-bet'e az fold eder: blöf 3-bet'ini azalt, değer 3-bet'ini genişlet (AJ, KQ, 99).</div>
+<p>Sıkı bir oyuncu 3-bet yaptığında AJo, KQo gibi elleri bırak. Bunlar range'indeki AK, AQ karşısında domine olur.</p>
+</div></details>
+
+<details><summary>Pot oranı ve outlar</summary><div>
+<div class="rule">Gereken equity = ödeyeceğin miktar ÷ call sonrası toplam pot</div>
+<p>100'lük pota 50 bet: 50 ÷ (100 + 50 + 50) = %25. Elin 4 seferde 1'den fazla kazanıyorsa call kârlıdır.</p>
+<table><tr><th>Bet boyutu</th><th>Gereken equity</th></tr><tr><td>Potun 1/4'ü</td><td>%17</td></tr><tr><td>Potun 1/3'ü</td><td>%20</td></tr><tr><td>Yarım pot</td><td>%25</td></tr><tr><td>Potun 2/3'ü</td><td>%29</td></tr><tr><td>Potun 3/4'ü</td><td>%30</td></tr><tr><td>Pot</td><td>%33</td></tr><tr><td>2 kat pot</td><td>%40</td></tr></table>
+<p><b>2 ve 4 kuralı:</b> tek kart gelecekse out × 2, flop'ta all-in varsa (iki kart) out × 4. 8'den fazla outta 4 kuralı fazla tahmin eder: out × 4 − (out − 8).</p>
+<table><tr><th>Draw</th><th>Out</th><th>Tek kart</th><th>İki kart</th></tr><tr><td>Flush draw</td><td>9</td><td>%20</td><td>%35</td></tr><tr><td>Açık uçlu düz</td><td>8</td><td>%17</td><td>%31</td></tr><tr><td>Gutshot</td><td>4</td><td>%9</td><td>%17</td></tr><tr><td>İki overcard</td><td>6</td><td>%13</td><td>%24</td></tr><tr><td>Flush + açık uçlu</td><td>15</td><td>%33</td><td>%54</td></tr></table>
+<p><b>Implied odds:</b> draw tamamlandığında kazanacağın ek para. Derin stack ve gizli draw (gutshot, set) bu değeri artırır. Rakip all-in ise implied odds yoktur, sadece pot oranına bakarsın.</p>
+</div></details>
+
+<details><summary>Board dokusu ve c-bet</summary><div>
+<ul><li><b>Kuru board</b> (K72, A83 farklı renk): açan oyuncunun range'ine yarar. Küçük bet (1/3 pot) ile sık c-bet.</li><li><b>Islak, bağlantılı board</b> (987, JT8 iki renk): call edenin range'ine yarar. Daha az c-bet; bet edeceksen güçlü eller ve iyi draw'larla, büyük (2/3-3/4).</li><li><b>Multiway pot:</b> çok daha az c-bet. Her ekstra rakip blöfün çalışma şansını düşürür.</li><li><b>Pozisyonsuzken</b> c-bet sıklığını düşür, daha çok check.</li></ul>
+<div class="rule">Sor: bu flop kimin range'ine daha çok çarptı? Sana ise küçük ve sık, rakibe ise seyrek ve büyük.</div>
+</div></details>
+
+<details><summary>Bet boyutu</summary><div>
+<ul><li><b>Küçük (1/4-1/3):</b> kuru board, range bet, rakibin zayıf elleri devam etsin.</li><li><b>Orta (1/2-2/3):</b> standart değer ve koruma.</li><li><b>Büyük (3/4-pot ve üstü):</b> ıslak board, polarize range (çok güçlü ya da blöf), river'da nutlar.</li></ul>
+<div class="rule">Ev oyununda değer betlerini büyüt, blöflerini azalt. İnsanlar fold etmek yerine call etmeyi sever.</div>
+</div></details>
+
+<details><summary>SPR: stack'ine ne zaman bağlısın</summary><div>
+<p>SPR = efektif stack ÷ flop'taki pot. Elinin ne kadar parayı hak ettiğini söyler.</p>
+<ul><li><b>SPR 3'ün altı:</b> top pair'le stack'ini oynamaya hazır ol. Fold etmek genelde hata.</li><li><b>SPR 4-8:</b> top pair iyi kicker orta güçte. Büyük aksiyona karşı dikkatli.</li><li><b>SPR 10'un üstü:</b> stack'ler iki çift ve üzeriyle girer. Tek çiftle büyük pot oynama.</li></ul>
+</div></details>
+
+<details><summary>Turn ve river planı</summary><div>
+<ul><li><b>Turn barrel:</b> elini geliştiren, senin range'ine yarayan (A, K gibi overcard) ya da sana yeni draw veren kartta bet. Call edenin range'ini bağlayan orta kartlarda check.</li><li><b>River:</b> elin ya değerdir ya blöftür. Ortadaki eller (showdown değeri olan) check eder.</li><li><b>Blöfün başa baş noktası:</b> bet ÷ (pot + bet). Pot bet blöfü rakip %50'den fazla fold ederse kârlıdır, yarım pot blöfü %33'ten fazla.</li><li><b>Savunma:</b> küçük betlere karşı geniş call et. Potun 1/4'ü kadar bete %17 equity yeter.</li></ul>
+</div></details>
+
+<details><summary>Rakip tipine göre oyna</summary><div>
+<ul><li><b>Calling station</b> (her şeye call): blöf yapma. İnce değer betleri ve büyük boyut.</li><li><b>Sıkı-pasif (nit):</b> raise ettiyse nutlara yakındır, fold et. Blindlerini sık çal.</li><li><b>Agresif (LAG):</b> range'i geniş. Bluffcatcher'larla call et, güçlü ellerle ona bet ettir.</li><li><b>Limper / balık:</b> iso-raise yap, pozisyonda tek başına oyna.</li></ul>
+<div class="rule">Düşük stake canlı oyunda: river raise'leri ve check-raise'ler genelde güçlüdür, oyuncular yeterince fold etmez.</div>
+</div></details>
+
+<details><summary>Sık yapılan hatalar</summary><div>
+<ul><li>Pozisyonsuz, domine olabilecek ellerle call (KJo, ATo, QJo).</li><li>Top pair'e bağlanmak: büyük pot genelde büyük el demektir.</li><li>Draw'u yanlış fiyattan kovalamak.</li><li>Kaçan draw'la calling station'a blöf.</li><li>Tilt: üst üste kayıplardan sonra el seçimini gevşetmek. Büyük bir kayıptan sonra birkaç tur sadece premium oyna.</li></ul>
+</div></details>
+
+<details class="gloss" id="glossD"><summary>Terim sözlüğü</summary><div><dl id="glossList"></dl></div></details>
+
+<button class="reset" id="resetStats">İlerlemeyi sıfırla</button>
+<p class="note">İlerlemen (bitirdiğin üniteler, kaldığın yer ve istatistikler) her adımda Claude hesabına kaydedilir. Sadece bu düğmeyle silinir.</p>
+<p class="note">Aralıklar ve cevaplar 6 kişilik masa ve 100bb stack için sadeleştirilmiş, yaygın kabul gören stratejiye dayanır. 9 kişilik masada erken pozisyonlarda daha sıkı oyna.</p>
+</section>
+</main>
+</div>
+
+<div id="sheet" hidden><div class="shbg" data-close></div><div class="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><h3 id="shT"></h3><p id="shD"></p><button class="next" id="shC" data-close>Tamam</button></div></div>
+
+<nav aria-label="Bölümler">
+<button data-t="dersler"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Öğren</button>
+<button data-t="preflop"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="16" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V7"/></svg>Preflop</button>
+<button data-t="postflop"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6.5"/><path d="M8 12h8"/></svg>Eller</button>
+<button data-t="oranlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>Oranlar</button>
+<button data-t="okuma"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Okuma</button>
+<button data-t="grafik"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Aralık</button>
+</nav>
+
+<script>
+{
+const R='23456789TJQKA',O='AKQJT98765432',SU={s:'♠',h:'♥',d:'♦',c:'♣'};
+const POS=['UTG','MP','CO','BTN','SB','BB'];
+const SEAT=[[50,100],[2,72],[2,28],[50,0],[98,28],[98,72]];
+const v=c=>R.indexOf(c);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+
+function parse(s){const S=new Set();(s||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(t=>{
+  if(t[0]===t[1]){const a=v(t[0]);
+    if(t.endsWith('+'))for(let k=a;k<13;k++)S.add(R[k]+R[k]);
+    else if(t.includes('-')){const b=v(t[3]);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)S.add(R[k]+R[k])}
+    else S.add(t.slice(0,2));
+  }else{const h=t[0],ty=t[2],lo=v(t[1]);
+    if(t.endsWith('+'))for(let k=lo;k<v(h);k++)S.add(h+R[k]+ty);
+    else if(t.includes('-')){const lo2=v(t[5]);for(let k=Math.min(lo,lo2);k<=Math.max(lo,lo2);k++)S.add(h+R[k]+ty)}
+    else S.add(t.slice(0,3));
+  }});return S}
+
+const CH=[
+ {id:'UTG',name:'UTG açılış',type:'rfi',pos:'UTG',r:'22+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,87s,76s,ATo+,KJo+',tip:'Arkanda 5 oyuncu var: sıkı aç. Domine olabilecek offsuit elleri (KTo, QJo, A9o ve altı) bırak.'},
+ {id:'MP',name:'MP açılış',type:'rfi',pos:'MP',r:'22+,A2s+,K8s+,Q9s+,J9s+,T8s+,97s+,86s+,76s,65s,A9o+,KTo+,QTo+,JTo',tip:'UTG\'ye göre biraz genişle: daha fazla suited el ve offsuit broadway.'},
+ {id:'CO',name:'CO açılış',type:'rfi',pos:'CO',r:'22+,A2s+,K5s+,Q8s+,J8s+,T8s+,97s+,86s+,75s+,65s,54s,A7o+,A5o,K9o+,Q9o+,J9o+,T9o',tip:'Sadece BTN ve blindler kaldı. Suited krallar ve offsuit broadway\'ler açılışa girer.'},
+ {id:'BTN',name:'BTN açılış',type:'rfi',pos:'BTN',r:'22+,A2s+,K2s+,Q4s+,J6s+,T6s+,96s+,85s+,74s+,64s+,53s+,43s,A2o+,K8o+,Q9o+,J8o+,T8o+,98o,87o',tip:'Postflop her zaman pozisyondasın. En geniş açtığın yer burası.'},
+ {id:'SB',name:'SB açılış',type:'rfi',pos:'SB',r:'22+,A2s+,K4s+,Q6s+,J7s+,T7s+,97s+,86s+,75s+,64s+,54s,A4o+,K9o+,Q9o+,J9o+,T9o',tip:'Sadece BB kaldı. Basit strateji: raise ya da fold. Limp, pozisyonsuz ve inisiyatifsiz bir pota sokar.'},
+ {id:'vUTG',name:'UTG açılışına karşı',type:'vs',pos:'CO',vil:'UTG',r:'QQ+,AKs,AKo,A5s',c:'22-JJ,ATs-AQs,KJs+,QJs,JTs,T9s,AQo',tip:'UTG range\'i güçlüdür. 3-bet\'i değer ağırlıklı tut; call için set değeri olan çiftler ve iyi suited eller.'},
+ {id:'BTNvCO',name:'BTN, CO açılışına karşı',type:'vs',pos:'BTN',vil:'CO',r:'TT+,AQs+,AQo+,A5s-A4s,K9s,76s',c:'22-99,A9s-AJs,KTs+,QTs+,J9s+,T9s,98s,87s,65s,AJo,KQo',tip:'Pozisyondasın, call aralığın geniş olabilir. 3-bet\'te güçlü eller ve A5s/A4s gibi blokörlü blöfler.'},
+ {id:'BBvCO',name:'BB, CO açılışına karşı',type:'vs',pos:'BB',vil:'CO',r:'TT+,AQs+,AQo+,A5s-A4s,KQs',c:'22-99,A2s-AJs,K6s-KJs,Q8s+,J8s+,T7s+,97s+,86s+,75s+,65s,54s,A8o-AJo,KTo+,QTo+,JTo',tip:'BB\'de 1bb zaten potta, oran iyi: geniş savun. Ama pozisyonsuzsun, zayıf offsuit elleri bırak.'},
+ {id:'BBvBTN',name:'BB, BTN açılışına karşı',type:'vs',pos:'BB',vil:'BTN',r:'TT+,AJs+,KQs,A5s-A3s,AQo+,65s,54s',c:'22-99,A6s-ATs,A2s,K2s-KJs,Q5s+,J6s+,T6s+,96s+,85s+,74s+,64s,53s,43s,A2o-AJo,K7o+,Q8o+,J8o+,T8o+,98o,87o,76o',tip:'BTN çok geniş açar. BB\'den en geniş savunduğun durum budur.'},
+ {id:'SBvBTN',name:'SB, BTN açılışına karşı',type:'vs',pos:'SB',vil:'BTN',r:'88+,ATs+,KJs+,QJs,JTs,A5s-A4s,AJo+,KQo',c:'',tip:'SB\'den call etme: arkada BB var ve postflop pozisyonsuzsun. 3-bet ya da fold.'}
+];
+const hn=(i,j)=>i===j?O[i]+O[i]:i<j?O[i]+O[j]+'s':O[j]+O[i]+'o';
+const ALL=[];for(let i=0;i<13;i++)for(let j=0;j<13;j++)ALL.push(hn(i,j));
+const comb=h=>h.length===2?6:h[2]==='s'?4:12;
+const act=(c,h)=>c.R.has(h)?'R':c.C.has(h)?'C':'F';
+const pct=S=>Math.round([...S].reduce((a,h)=>a+comb(h),0)/1326*100);
+CH.forEach(c=>{c.R=parse(c.r);c.C=parse(c.c);c.edge=[];
+  for(let i=0;i<13;i++)for(let j=0;j<13;j++){const a=act(c,hn(i,j));
+    if([[i-1,j],[i+1,j],[i,j-1],[i,j+1]].some(([x,y])=>x>=0&&y>=0&&x<13&&y<13&&act(c,hn(x,y))!==a))c.edge.push(hn(i,j))}});
+
+const SC=[
+ {tag:'C-bet',hero:'BTN',vil:'BB',h:'Ah Qd',b:'Ks 7d 2c',pot:5.5,st:'BTN\'den 2.5bb açtın, BB call etti. Flop\'ta BB check.',o:['Check','Bet 1/3 pot (2bb)','Bet 3/4 pot (4bb)'],a:1,why:'K-7-2 farklı renk, kuru bir board ve açan oyuncunun range\'ine yarar: AA, KK ve güçlü Kx sende daha fazla, BB bunların çoğunu preflop\'ta 3-bet yapardı. Bu boardda küçük c-bet neredeyse tüm range\'inle kârlıdır. AQ\'nun 6 overcard outu ve backdoor düz şansı var; küçük bet ucuz bir blöfle çok fold alır. Büyük bet gereksiz: zayıf eller zaten küçüğe fold eder, iyi eller büyüğe de devam eder.'},
+ {tag:'C-bet',hero:'UTG',vil:'BTN',h:'As Ks',b:'9h 8h 7c',pot:6.5,st:'UTG\'den açtın, sadece BTN call etti. Flop\'ta önce sen konuşuyorsun.',o:['Bet 3/4 pot','Bet 1/3 pot','Check'],a:2,why:'9-8-7 iki kupa, call eden range\'e çarpar: T9, 98s, 87s, setler, JT, flush draw\'lar. UTG range\'inde çok fazla AK, AQ ve overpair var ve bunlar burada zayıf. Pozisyonsuzken ve range dezavantajındayken c-bet sıklığını düşür. AK\'nın kupa yok, sadece iki overcard var: check et, büyük bete çoğunlukla fold.'},
+ {tag:'Değer',hero:'CO',vil:'BB',h:'4c 4d',b:'Jh Th 4s',pot:5.5,st:'CO\'dan açtın, BB call etti. Flop\'ta alt set yaptın, BB check.',o:['Check (slowplay)','Bet 1/3 pot','Bet 3/4 pot'],a:2,why:'Board çok ıslak: KQ, Q9, 98, kupa flush draw\'ları. Bu eller büyük bete de call eder, yani hem değer alırsın hem draw\'lara yanlış fiyat verirsin. Slowplay burada en kötüsü: kupa, Q, 9, K, 8 gibi turn kartları elini zayıflatır ya da aksiyonu öldürür. Kural: board ne kadar ıslaksa güçlü elle o kadar büyük bet.'},
+ {tag:'Pot oranı',hero:'BTN',vil:'BB',h:'Ah 5h',b:'Kh 9h 7c 2s',pot:20,st:'Turn\'de nut flush draw\'ın var. Pot 20bb, BB 20bb ile all-in (pot büyüklüğünde).',o:['Call','Fold'],a:1,why:'Ödeyeceğin 20, call sonrası pot 60: gereken equity 20 ÷ 60 = %33. River\'a tek kart var: 9 out ÷ 46 kart = %19.6 (2 kuralı: 9 × 2 = %18). Rakip all-in olduğu için implied odds yok, flush gelse de fazladan para kazanamazsın. Yarım pot bet\'te bile (gereken %25) fold; ancak potun 1/4\'ü kadar bet\'e (gereken %17) call kârlı olurdu.'},
+ {tag:'Draw',hero:'BB',vil:'BTN',h:'Jh Th',b:'9h 8c 2h',pot:5.5,st:'BTN\'in açılışını BB\'den call ettin. Check ettin, BTN 2bb bet etti.',o:['Fold','Call','Check-raise (8bb)'],a:2,why:'Elin 15 out: 9 kupa ve 6 düz kartı (kupa olmayan Q ve 7\'ler). Bu, top pair\'e karşı bile yaklaşık %50 equity demek. Check-raise iki yoldan kazandırır: rakip fold ederse potu hemen alırsın, call ederse yine eşit durumdasın. Call da kötü değil ama bu kadar güçlü draw\'la agresif oynamak en kârlısı. Fold büyük hata.'},
+ {tag:'İnce değer',hero:'BTN',vil:'BB',vt:'Station',h:'As Jd',b:'Jc 8d 3s 2h 5c',pot:12,st:'Rakip her şeye call eden biri. Flop\'ta bet ettin, call etti. Turn\'de iki taraf check. River\'da rakip check.',o:['Check','Bet 2/3 pot (8bb)','All-in'],a:1,why:'Calling station\'a karşı en büyük kâr ince değer betlerinden gelir. Rakibin range\'i Jx, 8x, cep çiftleri ve kaçan draw\'lar. AJ bunların çoğunu yener ve zayıf kickerlı Jx, 8x, 77-TT call eder. Check bu parayı masada bırakır. All-in ise sadece seni yenen elleri (setler, iki çift) call\'da tutar.'},
+ {tag:'Rakip okuma',hero:'BTN',vil:'BB',vt:'Sıkı-pasif',h:'Ad Kc',b:'Ks 9s 4d 7c 6h',pot:24,st:'Rakip bütün akşam neredeyse hiç raise etmedi. River\'da 16bb değer bet\'i yaptın, rakip 48bb\'ye raise etti.',o:['All-in','Call','Fold'],a:2,why:'Düşük stake canlı oyunlarda pasif oyuncuların river raise\'i neredeyse hiç blöf içermez. River\'da 85 ile düz, setler ve iki çiftler mümkün. TPTK burada sadece blöfleri yener; blöf yoksa call para yakmaktır. Bu bir exploit: teoride call bazen doğru olabilir ama bu oyuncu tipine karşı fold çok daha kârlı.'},
+ {tag:'Blöf',hero:'BTN',vil:'BB',vt:'Station',h:'Qh Jh',b:'Th 6h 3c 8s 2d',pot:30,st:'Flush draw\'ın ve gutshot\'ın kaçtı. Rakip flop ve turn\'de bet\'lerine call etti, river\'da check.',o:['Pot büyüklüğünde blöf','Yarım pot blöf','Check'],a:2,why:'Blöfün işlemesi için rakibin fold edebilmesi gerekir. Flop ve turn\'de call eden station tipi oyuncu river\'da en zayıf çiftiyle bile call eder. Q-yüksek elinin showdown şansı düşük ama bu, blöfü kârlı yapmaz. Kural: call edene değer bet, fold edene blöf.'},
+ {tag:'Turn',hero:'BTN',vil:'BB',h:'As Kc',b:'8d 6c 2h Ah',pot:11,st:'Flop\'ta c-bet yaptın, BB call etti. Turn\'de as geldi, BB check.',o:['Check','Bet 1/4 pot','Bet 2/3 pot'],a:2,why:'Top pair top kicker yaptın. As, açan oyuncunun range\'ine yarayan bir kart: BB\'nin güçlü Ax\'leri preflop\'ta genelde 3-bet olurdu, flop call range\'i 8x, 6x ve düz draw\'ları. Zayıf Ax\'ler call eder, draw\'lar da devam etmek ister. Değer ve koruma için orta-büyük bet. Check, draw\'lara bedava kart verir.'},
+ {tag:'Turn',hero:'BTN',vil:'BB',h:'Qs Js',b:'Ad 8c 4h 7c',pot:8,st:'Flop\'ta küçük c-bet yaptın, BB call etti. Turn 7♣, BB check.',o:['Check','Bet 2/3 pot','Overbet'],a:0,why:'Flop\'ta küçük c-bet range\'inle mantıklıydı ama call edildi. 7♣ elini geliştirmedi ve BB\'nin call range\'ine yarar (8x, 65, 96, 7x, sinek draw\'ları). As yüksek bir flop\'ta call eden rakip turn\'de kolay fold etmez. Equity\'si az, fold ettiremeyeceğin bir elle ikinci barrel para kaybettirir. Check et, river\'ı bedava gör.'},
+ {tag:'Preflop',hero:'BTN',vil:['UTG','MP'],vt:'Limp',h:'As Jd',b:'',pot:3.5,st:'UTG ve MP 1bb ile limp etti, CO fold.',o:['Limp','Raise 3bb','Raise 5bb'],a:2,why:'Limper\'lara karşı izolasyon raise\'i: standart açılış (3bb) + her limper için 1bb = 5bb. Amaç zayıf limp range\'lerine karşı pozisyonda, tek rakiple oynamak. 3bb limper\'lara iyi fiyat verir ve 3-4 kişilik pota gidersin; AJo multiway\'de değer kaybeder. Limp pozisyon ve inisiyatif avantajını çöpe atar. Limper\'lar çok call ediyorsa 6bb de makul.'},
+ {tag:'Set mining',hero:'MP',vil:'UTG',h:'4s 4h',b:'',pot:4.5,st:'UTG 3bb\'ye açtı. Efektif stack 100bb.',o:['Fold','Call','3-bet'],a:1,why:'Küçük çiftin değeri set yapmaktan gelir: flop\'ta set gelme şansı ~%12, yaklaşık 8\'de 1. Seti kâra çevirmek için kazanabileceğin paranın call\'un 15-20 katı olması gerekir. 3bb call, 100bb stack: 33 kat, rahat call. 3-bet anlamsız: UTG range\'i güçlü, daha kötüler fold eder, daha iyiler devam eder. Arkanda çok 3-bet yapan agresif oyuncular varsa call\'un değeri düşer.'},
+ {tag:'Set mining',hero:'CO',vil:'UTG',h:'5c 5d',b:'',pot:4.5,st:'UTG 3bb\'ye açtı. UTG\'nin önünde sadece 30bb kaldı.',o:['Fold','Call','3-bet'],a:0,why:'Efektif stack 30bb, call 3bb: sadece 10 kat. Set mining için 15-20 kat gerekir. Set gelmeyen ~%88 durumda elini bırakırsın; set geldiğinde de rakipten 27bb\'den fazla alamazsın. UTG range\'i güçlü olduğu için 3-bet de iyi değil. Kural: efektif stack ÷ call 15\'in altındaysa küçük çiftle set mining yapma.'},
+ {tag:'Multiway',hero:'BTN',vil:['SB','BB'],h:'Ac Qc',b:'Th 7s 5d',pot:7.5,st:'BTN\'den açtın, SB ve BB call etti. Flop\'ta ikisi de check.',o:['Bet 1/3 pot','Bet 3/4 pot','Check'],a:2,why:'Multiway potta blöf zordur: iki rakibin de fold etmesi gerekir. T-7-5 board\'u blindlerin call range\'ine (T9, 98, 86, 76, 64, 55, 77) çok uyar. AQ\'nun eli yok, sadece iki overcard. Check edip bedava kart al: A ya da Q gelirse değer, gelmezse ucuz vazgeç. Kural: rakip sayısı arttıkça blöf azalır.'},
+ {tag:'Değer',hero:'CO',vil:'BB',h:'7s 7d',b:'Kh 7c 2d',pot:5.5,st:'CO\'dan açtın, BB call etti. Flop\'ta orta set, BB check.',o:['Check (tuzak)','Bet 1/3-1/2 pot','All-in'],a:1,why:'Kuru board\'da set çok güçlü ve draw neredeyse yok, koruma ihtiyacı az. Asıl amaç Kx\'leri ve küçük çiftleri pota sokmak. Küçük-orta bet bunların call etmesini sağlar ve potu üç sokakta büyütür. Ev oyuncuları bet\'e call etmeyi sever, potu büyütmeye erken başla. All-in sadece seni yenen KK\'nın call etmesini sağlar.'},
+ {tag:'River değer',hero:'BTN',vil:'BB',h:'Ah Th',b:'Qh 8h 3c 5h Kd',pot:20,st:'Turn\'de nut flush yaptın. Rakip flop ve turn\'de call etti, river\'da check.',o:['Bet 1/3 pot','Bet pot (20bb)','Check'],a:1,why:'Nut\'larla soru şudur: rakip en fazla ne kadara call eder? Range\'inde daha düşük flush\'lar, setler, iki çiftler ve Qx var. Bunlar büyük bete de call eder; ev oyunlarında insanlar güçlü bir eli görmeden bırakmaz. Küçük bet değer kaybettirir. Check, pasif rakibin bet etmesini beklemek demek ve çoğu zaman olmaz.'},
+ {tag:'SPR',hero:'BTN',vil:'CO',h:'As Qs',b:'Qd 8c 3h',pot:21,st:'CO\'nun açılışına 3-bet yaptın, call etti. Pot 21bb, efektif stack 30bb (SPR 1.4). CO check, sen 7bb bet, CO all-in.',o:['Fold','Call'],a:1,why:'SPR 1.4: bu kadar düşük SPR\'de top pair iyi kicker ile stack\'in zaten bağlıdır. Ödeyeceğin 23bb, call sonrası pot 81bb: gereken equity %28. Rakibin all-in range\'inde KQ, QJ, QT, JJ, TT ve bazen AK blöfü var. Seti ya da AA/KK\'yı da hesaba katsan bile equity\'in %28\'in çok üstünde. Düşük SPR\'de top pair\'le fold etmek büyük hata.'},
+ {tag:'Rakip okuma',hero:'BB',vil:'BTN',vt:'Agresif',h:'Kc Jc',b:'Kh 8d 4s 2c 6h',pot:30,st:'Rakip çok agresif ve sık blöf yapıyor. Turn\'de check etti, river\'da 30bb (pot) bet etti.',o:['Fold','Call','Raise'],a:1,why:'Gereken equity 30 ÷ 90 = %33: 3 seferde 1 kazanman yeterli. Bu rakibin range\'inde kaçan draw\'lar (T9, JT, 97, QT) ve tamamen blöfler var; turn check, river pot bet hikayesi de tutarsız. KJ bunları yener. Raise anlamsız: daha kötü eller call etmez. Sıkı-pasif rakibin river raise\'i senaryosuyla karşılaştır: benzer güçte el, rakip tipine göre fold ya da call.'},
+ {tag:'Savunma',hero:'BB',vil:'BTN',h:'Ts 9s',b:'Jd 9c 4h 2s 3d',pot:16,st:'River\'da rakip 4bb bet etti (potun 1/4\'ü).',o:['Fold','Call','Raise'],a:1,why:'Potun 1/4\'ü kadar bet: gereken equity 4 ÷ 24 = %17, yani 6 seferde 1. Bu fiyata ikinci çift gibi showdown değeri olan eller fold edilmez. Küçük betlere karşı geniş savun: minimum savunma sıklığı = pot ÷ (pot + bet) = %80. Raise anlamsız, daha kötü eller call etmez.'},
+ {tag:'3-bet\'e karşı',hero:'CO',vil:'BTN',vt:'Sıkı',h:'Ac Jd',b:'',pot:13,st:'CO\'dan 2.5bb açtın. Sıkı bir oyuncu BTN\'den 9bb\'ye 3-bet yaptı.',o:['Fold','Call','4-bet'],a:0,why:'Sıkı bir oyuncunun 3-bet range\'i genelde QQ+, AK, AQs ve JJ. AJo bunların neredeyse hepsine karşı ya domine ya da çok geride. Pozisyonsuz call edersen as gelse bile kicker sorunu yaşarsın. 4-bet sadece daha iyi elleri call\'da tutar. Kural: sıkı oyuncuların 3-bet\'ine karşı AJ ve KQ gibi elleri bırak.'}
+];
+
+const DR=[
+ {n:'Flush draw',o:9,h:'Ah 6h',f:'Kh 9h 2c',t:'4s'},
+ {n:'Açık uçlu düz draw',o:8,h:'9c 8d',f:'7h 6s 2c',t:'Kd'},
+ {n:'Gutshot (iç düz)',o:4,h:'Td 9c',f:'7h 6s 2c',t:'Kd'},
+ {n:'İki overcard',o:6,h:'Ad Qc',f:'8h 5s 2c',t:'Jd'},
+ {n:'Flush draw + açık uçlu düz',o:15,h:'Jh Th',f:'9h 8c 2h',t:'3s'},
+ {n:'Flush draw + gutshot',o:12,h:'Kh Jh',f:'Qh 9c 4h',t:'2s'},
+ {n:'Set → full house ya da kare',o:10,h:'7c 7d',f:'Ks 7h 2d',t:'9c',turn:1},
+ {n:'İki çift → full house',o:4,h:'Ks 9d',f:'Kh 9c 4s',t:'2d',turn:1}
+];
+
+const card=(c,big)=>`<span class="cd ${c[1]}${big?' big':''}"><b>${c[0]==='T'?'10':c[0]}</b><i>${SU[c[1]]}</i></span>`;
+const cards=(s,big)=>s?s.split(' ').map(c=>card(c,big)).join(''):'';
+
+function table(hero,seats,center){const hi=POS.indexOf(hero);
+  return `<div class="felt">${POS.map((p,k)=>{const off=(k-hi+6)%6,[x,y]=SEAT[off],s=seats[p]||{};
+    return `<div class="seat ${s.cls||''}${off===0?' me':''}" data-g="${p}" role="button" tabindex="0" aria-label="${p} nedir?" style="left:${x}%;top:${y}%"><b>${p}</b>${s.t?`<span>${s.t}</span>`:''}</div>`}).join('')}<div class="mid">${center}</div></div>`}
+
+/* stats */
+const def=()=>({pre:{c:0,t:0},post:{c:0,t:0},odds:{c:0,t:0},streak:0,best:0});
+let st=def();
+try{st=Object.assign(def(),JSON.parse(localStorage.getItem('hc.stats'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('hc.stats',JSON.stringify(st))}catch(e){}};
+const acc=k=>st[k].t?Math.round(st[k].c/st[k].t*100):0;
+function rec(k,ok){st[k].t++;if(ok){st[k].c++;st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;save();renderStats()}
+function renderStats(){
+  $('streak').innerHTML=`Seri <b>${st.streak}</b> · En iyi <b>${st.best}</b>`;
+  $('statBox').innerHTML=[['pre','Preflop'],['post','Durumlar'],['odds','Pot oranı']].map(([k,l])=>`<div><b>${st[k].t?'%'+acc(k):'–'}</b><span>${l} · ${st[k].t} soru</span></div>`).join('');
+  $('preSub').textContent=`6 kişilik masa, 100bb stack. Doğruluk ${st.pre.t?'%'+acc('pre'):'–'} (${st.pre.t} el).`;
+  $('oddsSub').textContent=`Önce hesap alıştırması, sonra gerçek call/fold kararları. Doğruluk ${st.odds.t?'%'+acc('odds'):'–'}.`;
+}
+
+/* state */
+let S={tab:'preflop',pre:null,post:{order:[],i:0,pick:null},odds:null,chart:'UTG'};
+
+/* preflop */
+function deal(h){const s=shuffle(['s','h','d','c']);return h[2]==='s'?[h[0]+s[0],h[1]+s[0]]:[h[0]+s[0],h[1]+s[1]]}
+function newPre(){const c=pick(CH);const hero=c.id==='vUTG'?pick(['MP','CO','BTN']):c.pos;const h=Math.random()<.6?pick(c.edge):pick(ALL);S.pre={ch:c.id,hero,h,cards:deal(h),pick:null}}
+const isVal=h=>(h.length===2&&v(h[0])>=8)||(h[0]==='A'&&v(h[1])>=10)||h==='AJs'||h==='KQs';
+function note(h){const a=v(h[0]),b=v(h[1]),s=h[2]==='s';
+  if(h.length===2)return a>=8?'Premium çift: her pozisyondan raise, açılışlara karşı genelde 3-bet.':a>=4?'Orta çift: overcard gelince zorlanır ama set ve showdown değeri var.':'Küçük çift: değeri set yapmaktan gelir (flop\'ta ~%12). Derin stack ve ucuz giriş ister.';
+  if(h[0]==='A'){if(b>=8)return'Güçlü as: yüksek kart değeri yüksek, iyi kicker domine olma riskini azaltır.';return s?'Suited as: nut flush potansiyeli ve as blokörü. A5s-A2s düz de yapabildiği için 3-bet blöfüne çok uygun.':'Zayıf kickerlı offsuit as: daha iyi aslara karşı domine olur, as gelince kicker\'da kaybedersin. Sadece geç pozisyonda açılır.'}
+  if(a>=8&&b>=8)return s?'Suited broadway: yüksek kart ve flush potansiyeli bir arada.':'Offsuit broadway: erken pozisyonda domine olma riski yüksek (KJo, AJ ve KQ karşısında). Pozisyon geçtikçe değeri artar.';
+  if(s&&a-b<=2)return'Suited connector: tek başına zayıf ama düz ve flush yapınca büyük pot kazanır. Pozisyon ve derin stack ister.';
+  if(s&&h[0]==='K')return'Suited kral: flush potansiyeli var ama kicker zayıf. Geç pozisyon eli.';
+  if(!s&&a-b<=1)return'Offsuit connector: flush potansiyeli yok, sadece en geç pozisyonlarda oynanır.';
+  return'Zayıf, bağlantısız el: çoğu durumda fold. Sadece BTN ya da SB\'den çalma amaçlı açılabilir.'}
+function grid(c,hl){let g='';for(let i=0;i<13;i++)for(let j=0;j<13;j++){const h=hn(i,j);g+=`<i class="g${act(c,h)}${h===hl?' hl':''}" title="${h}">${h.slice(0,2)}</i>`}
+  const rfi=c.type==='rfi';
+  return `<p class="key"><span><span class="kc" style="background:var(--red)"></span>${rfi?'Raise':'3-bet'} %${pct(c.R)}</span>${rfi?'':`<span><span class="kc" style="background:var(--blue)"></span>Call %${pct(c.C)}</span>`}<span><span class="kc" style="background:rgba(255,255,255,.12)"></span>Fold</span></p><div class="grid">${g}</div>`}
+function renderPre(){
+  if(!S.pre)newPre();
+  const p=S.pre,c=CH.find(x=>x.id===p.ch),hero=p.hero,rfi=c.type==='rfi';
+  const seats={};POS.forEach(q=>{if(q===hero){seats[q]={t:'Sen'};return}
+    if(!rfi&&q===c.vil){seats[q]={t:'2.5bb',cls:'bet'};return}
+    if(POS.indexOf(q)<POS.indexOf(hero))seats[q]={t:'fold',cls:'out'};
+    else if(q==='SB')seats[q]={t:'0.5bb'};else if(q==='BB')seats[q]={t:'1bb'}});
+  const pot=rfi?1.5:4;
+  const opts=rfi?[['F','Fold'],['L','Limp'],['R',hero==='SB'?'Raise 3bb':'Raise 2.5bb']]:[['F','Fold'],['C','Call'],['R','3-bet']];
+  const ans=act(c,p.h),done=p.pick!==null;
+  const nm={F:'Fold',L:'Limp',C:'Call',R:rfi?'Raise':'3-bet'};
+  let fb='';
+  if(done){const good=p.pick===ans;
+    let line=rfi?`${hero} pozisyonundan tüm ellerin yaklaşık %${pct(c.R)} kadarı açılır. ${p.h} bu aralığın ${ans==='R'?'içinde':'dışında'}.`
+      :`${c.name}: ellerin ~%${pct(c.R)} kadarı 3-bet, ~%${pct(c.C)} kadarı call, gerisi fold. ${p.h} için doğru hamle: ${nm[ans]}.`;
+    let extra='';
+    if(p.pick==='L')extra+='<p>Open-limp yapma: blindler ucuza girer, inisiyatifi kaybedersin ve herkesin fold ettiği durumda potu kazanma şansın gider.</p>';
+    if(!rfi&&ans==='R'&&!isVal(p.h))extra+='<p>Bu el 3-bet blöfü: call için fazla zayıf ama blokör etkisi ve oynanabilirliği var. Fold alırsan potu hemen kazanırsın, call gelirse yine şansın var.</p>';
+    if(!rfi&&ans==='C')extra+='<p>Call: 3-bet yaparsan daha kötü eller fold eder, daha iyiler devam eder. Fold etmek için de fazla iyi. Oran ve pozisyon call\'u kârlı yapar.</p>';
+    fb=`<div class="fb ${good?'good':'bad'}"><h3>${good?'Doğru':'Doğrusu: '+nm[ans]}</h3><p>${line}</p><p>${note(p.h)}</p>${extra}<p class="tip">${c.tip}</p>${grid(c,p.h)}<button class="next" id="preNext">Sonraki el</button></div>`}
+  $('preBody').innerHTML=`${table(hero,seats,`<span class="street">Preflop</span><span class="pot">Pot ${pot}bb</span>`)}
+  <div class="hand">${p.cards.map(x=>card(x,1)).join('')}</div>
+  <p class="ctx"><span class="tag">${hero}</span>${rfi?'Önündeki herkes fold etti.':`${c.vil} 2.5bb ile açtı, aradaki herkes fold etti.`} Elin <b>${p.h}</b>. Ne yaparsın?</p>
+  <div class="opts">${opts.map(([k,l])=>`<button class="opt${done?(k===ans?' ok':k===p.pick?' no':' dim'):''}" data-pre="${k}"${done?' disabled':''}>${l}</button>`).join('')}</div>${fb}`;link($('preBody'))}
+
+/* postflop */
+function renderPost(){const P=S.post;
+  if(!P.order.length||P.i>=P.order.length){P.order=shuffle(SC.map((_,i)=>i));P.i=0;P.pick=null}
+  const s=SC[P.order[P.i]],vils=[].concat(s.vil),done=P.pick!==null;
+  const seats={};POS.forEach(q=>{if(q===s.hero)seats[q]={t:'Sen'};else if(vils.includes(q))seats[q]={t:s.vt||'Rakip',cls:'vil'};else seats[q]={cls:'out'}});
+  const street=!s.b?'Preflop':['','','','Flop','Turn','River'][s.b.split(' ').length];
+  let fb='';
+  if(done){const good=P.pick===s.a;fb=`<div class="fb ${good?'good':'bad'}"><h3>${good?'Doğru':'Doğrusu: '+s.o[s.a]}</h3><p>${s.why}</p><button class="next" id="postNext">Sonraki durum</button></div>`}
+  $('postBody').innerHTML=`${table(s.hero,seats,`<span class="street">${street}</span>${s.b?`<div class="board">${cards(s.b)}</div>`:''}<span class="pot">Pot ${s.pot}bb</span>`)}
+  <div class="hand">${cards(s.h,1)}</div>
+  <p class="ctx"><span class="tag">${s.tag}</span>${s.st}</p>
+  <p class="tip">${P.i+1} / ${SC.length} · Doğruluk ${st.post.t?'%'+acc('post'):'–'}</p>
+  <div class="opts">${s.o.map((l,k)=>`<button class="opt${done?(k===s.a?' ok':k===P.pick?' no':' dim'):''}" data-post="${k}"${done?' disabled':''}>${l}</button>`).join('')}</div>${fb}`;link($('postBody'))}
+
+/* odds */
+const PF=[10,16,20,24,30,40,50,60,80,100],BF=[.25,.33,.5,.66,.75,1,1.5,2];
+function newOdds(){const d=Math.floor(Math.random()*DR.length);const turn=DR[d].turn?true:Math.random()<.5;const P=pick(PF);const b=Math.max(2,Math.round(P*pick(BF)));S.odds={d,turn,P,b,pick:null}}
+function renderOdds(){const m=S.om||'hesap';$('oddsMode').innerHTML=[['hesap','Hesap alıştırması'],['karar','Call mı fold mu']].map(([k,l])=>`<button class="chip" data-om="${k}" aria-pressed="${k===m}">${l}</button>`).join('');if(m==='hesap')renderCalc();else renderDec()}
+function renderDec(){if(!S.odds)newOdds();
+  const q=S.odds,d=DR[q.d],o=d.o;
+  const eq=q.turn?o/46:1-((47-o)*(46-o))/(47*46);
+  const rule=q.turn?2*o:(o>8?4*o-(o-8):4*o);
+  const req=q.b/(q.P+2*q.b),ans=eq>=req?'C':'F',done=q.pick!==null;
+  const board=q.turn?d.f+' '+d.t:d.f;
+  const seats={};POS.forEach(p=>{if(p==='BTN')seats[p]={t:'Sen'};else if(p==='BB')seats[p]={t:`all-in ${q.b}bb`,cls:'vil'};else seats[p]={cls:'out'}});
+  let fb='';
+  if(done){const good=q.pick===ans,f=x=>(x*100).toFixed(1).replace('.',',');
+    const close=Math.abs(eq-req)<.02;
+    fb=`<div class="fb ${good?'good':'bad'}"><h3>${good?'Doğru':'Doğrusu: '+(ans==='C'?'Call':'Fold')}</h3>
+    <p><b>${d.n}:</b> ${o} out.</p>
+    <div class="bars"><div class="bar">Gereken equity: <b>%${f(req)}</b><div><u style="width:${req*100}%;background:var(--ink)"></u></div></div>
+    <div class="bar">Senin equity'in: <b>%${f(eq)}</b> (kural tahmini %${rule})<div><u style="width:${eq*100}%;background:${eq>=req?'#8ff0b5':'var(--red)'}"></u></div></div></div>
+    <p>Gereken: ${q.b} ÷ (${q.P} + ${q.b} + ${q.b}) = ${q.b} ÷ ${q.P+2*q.b}. Equity: ${q.turn?`${o} out ÷ 46 kart`:`iki kart gelecek, 1 − (${47-o}/47 × ${46-o}/46)`}.</p>
+    ${close?'<p class="tip">Fark çok küçük: bu marjinal bir karar, iki seçenek de büyük hata değil.</p>':''}
+    <button class="next" id="oddsNext">Sonraki soru</button></div>`}
+  $('oddsBody').innerHTML=`${table('BTN',seats,`<span class="street">${q.turn?'Turn':'Flop'}</span><div class="board">${cards(board)}</div><span class="pot">Pot ${q.P}bb</span>`)}
+  <div class="hand">${cards(d.h,1)}</div>
+  <p class="ctx"><span class="tag">${q.turn?'1 kart':'2 kart'}</span>Pot ${q.P}bb. Rakip ${q.b}bb ile all-in. ${q.turn?'River\'a tek kart var.':'Turn ve river gelecek.'} Outlarını say: call mı, fold mu?</p>
+  <div class="opts">${[['F','Fold'],['C',`Call ${q.b}bb`]].map(([k,l])=>`<button class="opt${done?(k===ans?' ok':k===q.pick?' no':' dim'):''}" data-odds="${k}"${done?' disabled':''}>${l}</button>`).join('')}</div>${fb}`;link($('oddsBody'))}
+
+/* charts */
+function renderChart(){
+  $('chartChips').innerHTML=CH.map(c=>`<button class="chip" data-ch="${c.id}" aria-pressed="${c.id===S.chart}">${c.name}</button>`).join('');
+  const c=CH.find(x=>x.id===S.chart)||CH[0];
+  $('chartBody').innerHTML=`<p class="tip">${c.tip}</p>${grid(c)}`;link($('chartBody'))}
+
+/* routing */
+const TABS=['preflop','postflop','oranlar','okuma','grafik','dersler'];
+const R_={preflop:renderPre,postflop:renderPost,oranlar:renderOdds,grafik:renderChart,dersler:()=>{renderStats();renderLearn()},okuma:()=>{}};
+function go(t,scroll){if(!TABS.includes(t))t='preflop';S.tab=t;
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!==t);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
+  R_[t]();if(location.hash.slice(1)!==t)location.hash=t;if(scroll)scrollTo(0,0)}
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==S.tab&&TABS.includes(t))go(t,true)});
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){closeG();return}
+  const gt=e.target.closest('[data-g]');if(gt){openG(gt.dataset.g,gt);return}
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(learnClick(b))return;
+  if(b.dataset.om){S.om=b.dataset.om;renderOdds();return}
+  if(b.dataset.cq!==undefined){S.calc.pick=+b.dataset.cq;rec('odds',S.calc.pick===S.calc.a);renderCalc();return}
+  if(b.id==='calcNext'){newCalc();renderCalc();scrollTo(0,0);return}
+  if(b.dataset.t){go(b.dataset.t,true);return}
+  if(b.dataset.pre){S.pre.pick=b.dataset.pre;const c=CH.find(x=>x.id===S.pre.ch);rec('pre',S.pre.pick===act(c,S.pre.h));renderPre();return}
+  if(b.dataset.post){const P=S.post;P.pick=+b.dataset.post;rec('post',P.pick===SC[P.order[P.i]].a);renderPost();return}
+  if(b.dataset.odds){const q=S.odds,o=DR[q.d].o,eq=q.turn?o/46:1-((47-o)*(46-o))/(47*46);q.pick=b.dataset.odds;rec('odds',q.pick===(eq>=q.b/(q.P+2*q.b)?'C':'F'));renderOdds();return}
+  if(b.dataset.ch){S.chart=b.dataset.ch;renderChart();return}
+  if(b.id==='preNext'){newPre();renderPre();scrollTo(0,0);return}
+  if(b.id==='postNext'){S.post.i++;S.post.pick=null;renderPost();scrollTo(0,0);return}
+  if(b.id==='oddsNext'){newOdds();renderOdds();scrollTo(0,0);return}
+  if(b.id==='resetStats'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin? Bütün ilerleme silinecek. Silmek için tekrar dokun';return}delete b.dataset.sure;b.textContent='İlerlemeyi sıfırla';st=def();LD.length=0;S.learn={u:null,i:0,pick:null};S.post={order:[],i:0,pick:null};save();saveL();renderStats();renderLearn();return}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden){closeG();return}
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const ae=document.activeElement;if(ae&&ae.classList.contains('seat')){e.preventDefault();openG(ae.dataset.g,ae);return}const n=document.querySelector('.view:not([hidden]) .next');if(n&&document.activeElement===document.body){e.preventDefault();n.click()}});
+
+/* glossary */
+const GL=[
+ {k:'UTG',t:'UTG (Under the Gun)',m:['UTG'],x:1,d:'"Silah altında". Blindlerden hemen sonra preflop\'ta ilk konuşan koltuk. Arkasında en çok oyuncu olduğu için en sıkı oynanan pozisyon. 9 kişilik masada UTG\'den sonra UTG+1 ve UTG+2 gelir.'},
+ {k:'MP',t:'MP (Middle Position)',m:['MP','HJ','LJ'],x:1,d:'Orta pozisyon. 6 kişilik masada UTG ile CO arasındaki koltuk, HJ (hijack) da denir. 9 kişilik masada UTG+2 ile CO arasındaki LJ (lojack) ve HJ koltukları. UTG\'den biraz daha geniş açılır.'},
+ {k:'CO',t:'CO (Cutoff)',m:['CO'],x:1,d:'Button\'ın hemen sağındaki koltuk. Arkada sadece BTN ve blindler kaldığı için geniş açılır. Buradan açarak button\'ın pozisyonunu "kesersin", adı oradan gelir.'},
+ {k:'BTN',t:'BTN (Button)',m:['BTN','button'],x:1,d:'Dağıtıcı koltuğu. Flop, turn ve river\'da her zaman en son konuşur, bu yüzden masanın en kârlı koltuğudur. En geniş açılış aralığı burada.'},
+ {k:'SB',t:'SB (Small Blind)',m:['SB'],x:1,d:'Zorunlu 0.5bb koyan koltuk. Preflop\'ta BB\'den önce, postflop\'ta herkesten önce konuşur. En kötü pozisyon: hem pozisyonsuzsun hem arkanda BB var.'},
+ {k:'BB',t:'BB (Big Blind)',m:['BB'],x:1,d:'Zorunlu 1bb koyan koltuk. Preflop\'ta en son konuşur, zaten para koyduğu için iyi fiyat alır ve geniş savunur. Postflop\'ta SB hariç herkesten önce konuşur. Uygulamadaki miktarlar bb cinsinden: 100bb, 100 big blind\'lık stack demek.'},
+ {k:'pos',t:'Pozisyonda / pozisyonsuz (IP / OOP)',m:['pozisyonda','pozisyonsuz','OOP'],d:'Pozisyonda (IP): flop\'tan sonra rakipten sonra konuşuyorsun, onun ne yaptığını görüp karar verirsin. Pozisyonsuz (OOP): önce konuşuyorsun, bilgi vermek zorundasın.'},
+ {k:'open',t:'Açılış (open / RFI)',m:['açılış','açtı','açtın','açan'],d:'Herkes fold ettikten sonra pota ilk giren oyuncunun raise yapması. Raise first in (RFI) da denir. Standart boyut 2.5-3bb.'},
+ {k:'limp',t:'Limp',m:['open-limp','over-limp','limp'],d:'Raise yerine sadece big blind kadar (1bb) ödeyerek pota girmek. Open-limp: pota ilk giren olarak limp. Over-limp: limp eden birinin arkasından limp. Limper: limp eden oyuncu.'},
+ {k:'iso',t:'İzolasyon raise\'i (iso-raise)',m:['izolasyon raise','iso-raise'],d:'Limp eden zayıf oyuncu(lar)a karşı raise ederek onlarla pozisyonda, tek başına oynamaya çalışmak. Boyut: 3bb + her limper için 1bb.'},
+ {k:'3b',t:'3-bet',m:['3-bet'],d:'Bir raise\'e yapılan re-raise. Preflop\'ta blind 1. bahis, açılış 2. bahis sayılır, re-raise 3. bahistir. Örnek: CO 2.5bb açar, BTN 8bb yapar: BTN 3-bet yaptı.'},
+ {k:'4b',t:'4-bet',m:['4-bet'],d:'3-bet\'e yapılan re-raise. Genelde çok güçlü eller (AA, KK, AK) ya da blokörlü blöfler.'},
+ {k:'cbet',t:'C-bet (continuation bet)',m:['c-bet'],d:'Preflop\'ta son raise eden oyuncunun flop\'ta da bet etmesi. Eli tutmasa bile "güçlü hikayeyi" sürdürür ve inisiyatifi korur.'},
+ {k:'cr',t:'Check-raise',m:['check-raise'],d:'Önce check edip rakip bet edince raise yapmak. Pozisyonsuz oyuncunun en güçlü silahı. Canlı düşük stake oyunlarda genelde güçlü el demektir.'},
+ {k:'donk',t:'Donk bet',m:['donk bet','donk'],d:'Önceki sokakta agresif olan rakibe karşı, pozisyonsuz oyuncunun ona sırayı vermeden önce bet etmesi. Amatörlerde çoğu zaman board\'a çarpmış bir el ya da draw.'},
+ {k:'barrel',t:'Barrel',m:['barrel'],d:'Önceki sokakta bet ettikten sonra yine bet etmek. Turn\'de ikinci barrel, river\'da üçüncü barrel.'},
+ {k:'slow',t:'Slowplay',m:['slowplay'],d:'Güçlü elini zayıfmış gibi oynamak (check, call) ve rakibin bet etmesini beklemek. Islak board\'larda ve ev oyunlarında genelde değer kaybettirir.'},
+ {k:'over',t:'Overbet',m:['overbet'],d:'Potun kendisinden büyük bet. Genelde polarize: ya çok güçlü ya blöf.'},
+ {k:'minr',t:'Min-raise',m:['min-raise'],d:'Mümkün olan en küçük raise: önceki bet\'in tam iki katı. Amatörlerde çoğunlukla çok güçlü el.'},
+ {k:'range',t:'Range (aralık)',m:['range','aralık','aralığ'],d:'Bir oyuncunun o durumda sahip olabileceği tüm ellerin listesi. Rakibin tek bir elini tahmin etmek yerine range\'ini düşünürsün: "bu hareketi hangi ellerle yapar?"'},
+ {k:'eq',t:'Equity',m:['equity'],d:'Elinin potun ne kadarını hak ettiği. Şu an all-in olunsa ve kalan kartlar açılsa kazanma yüzdesi. Örnek: flush draw\'ın flop\'ta top pair\'e karşı ~%35 equity\'si var.'},
+ {k:'out',t:'Out',m:['out'],d:'Gelirse elini kazanan ele çevirecek kart. Flush draw\'da 9 out var (destede o renkten kalan 9 kart).'},
+ {k:'po',t:'Pot oranı (pot odds)',m:['pot oranı','gereken equity'],d:'Call için ödediğin miktarın, call sonrası toplam pota oranı. 100 pota 50 bet: 50 / 200 = %25. Equity\'in bundan büyükse call kârlıdır.'},
+ {k:'imp',t:'Implied odds',m:['implied odds'],d:'Draw\'ın tamamlandığında sonraki sokaklarda kazanacağın ek para. Şu anki pot oranı yetmese bile, eli yapınca rakipten büyük para alabileceksen call kârlı olabilir. Rakip all-in ise implied odds yoktur.'},
+ {k:'spr',t:'SPR (stack-to-pot ratio)',m:['SPR'],x:1,d:'Efektif stack bölü flop\'taki pot. Düşük SPR (3\'ün altı): top pair\'le all-in\'e hazırsın. Yüksek SPR (10+): tek çiftle büyük pot oynama.'},
+ {k:'eff',t:'Efektif stack',m:['efektif stack'],d:'İki oyuncudan küçük olanın stack\'i. Bir elde en fazla bu kadar kazanıp kaybedebilirsin. Senin 200bb\'in varsa ama rakibin 40bb\'si varsa efektif stack 40bb.'},
+ {k:'tptk',t:'TPTK',m:['TPTK'],d:'Top pair top kicker: board\'daki en yüksek kartla çift ve en iyi yan kart. Örnek: K-8-3 board\'da AK.'},
+ {k:'tp',t:'Top pair',m:['top pair'],d:'Board\'daki en yüksek kartla yaptığın çift. K-8-3 board\'da elinde K varsa top pair, 8 varsa ikinci çift (middle pair).'},
+ {k:'op',t:'Overpair',m:['overpair'],d:'Board\'daki tüm kartlardan yüksek cep çifti. J-7-3 board\'da QQ.'},
+ {k:'oc',t:'Overcard',m:['overcard'],d:'Board\'daki en yüksek karttan büyük kart. 8-5-2 board\'da AQ\'nun iki overcard\'ı var.'},
+ {k:'kick',t:'Kicker',m:['kicker'],d:'Çiftin yanındaki ikinci kart. İki oyuncu aynı çifte sahipse kazananı belirler: A-7-3 board\'da AK, AJ\'yi kicker\'la yener.'},
+ {k:'dom',t:'Domine olmak',m:['domine'],d:'Rakibinle bir kartı paylaşıp ikinci kartın daha zayıf olması: AJ, AK karşısında domine. Domine el ~%25-30 kazanır ve eli tuttuğunda bile genelde kaybeder.'},
+ {k:'setm',t:'Set mining',m:['set mining'],d:'Küçük cep çiftleriyle sadece set yapmak için ucuza call etmek. Set gelmezse bırakırsın. Kârlı olması için efektif stack\'in call\'un 15-20 katı olmalı.'},
+ {k:'set',t:'Set',m:['set'],d:'Elindeki cep çiftinin board\'daki aynı kartla üçlü olması: elinde 4-4, board\'da 4. Board\'da çift varken elindeki tek kartla üçlü olursan buna "trips" denir; set daha gizlidir.'},
+ {k:'fd',t:'Flush draw',m:['flush draw'],d:'Aynı renkten dört kartın var, beşinci gelirse flush. 9 out.'},
+ {k:'oesd',t:'Açık uçlu düz draw (OESD)',m:['açık uçlu','OESD'],d:'Open-ended straight draw. Dört ardışık kartın var, iki uçtan tamamlanır. Elinde 9-8, board\'da 7-6: 5 ya da 10 gelirse düz. 8 out.'},
+ {k:'gut',t:'Gutshot',m:['gutshot','iç düz'],d:'Ortasından tek bir kartla tamamlanan düz draw. Elinde T-9, board\'da 7-6: sadece 8 gelirse düz. 4 out.'},
+ {k:'back',t:'Backdoor',m:['backdoor'],d:'Tamamlanması için hem turn hem river\'ın gelmesi gereken draw. Örnek: flop\'ta o renkten sadece 3 kartın var. Tek başına zayıf ama bet etmeye ek sebep verir.'},
+ {k:'draw',t:'Draw',m:['draw'],d:'Henüz tamamlanmamış el: bir kart daha gelirse düz ya da flush olacak. Draw kovalamak, o kartı görmek için call etmek demek.'},
+ {k:'blof',t:'Blöf / semi-blöf',m:['semi-blöf','blöf'],d:'Blöf: daha iyi elleri fold ettirmek için zayıf elle bet veya raise. Semi-blöf: şu an zayıf ama iyi draw\'ı olan elle bet; fold alamasan da kazanma şansın kalır.'},
+ {k:'bc',t:'Bluffcatcher',m:['bluffcatcher'],d:'Sadece rakibin blöflerini yenen, değer ellerine kaybeden orta güçte el. Bluffcatcher\'la call kararı tamamen rakibin ne kadar blöf yaptığına bağlıdır.'},
+ {k:'vb',t:'Değer bet (value bet)',m:['ince değer','değer bet'],d:'Daha kötü ellerin call etmesi için güçlü elle bet. İnce değer: çok güçlü olmayan elle (top pair zayıf kicker gibi) yine de değer için bet; calling station\'lara karşı en kârlı hamle.'},
+ {k:'sd',t:'Showdown',m:['showdown'],d:'Son bet\'ten sonra kartların açılıp kazananın belirlenmesi. Showdown değeri: bet etmeden de kazanabilecek kadar iyi el.'},
+ {k:'nut',t:'Nut / nutlar',m:['nut'],d:'O board\'da mümkün olan en iyi el. Nut flush draw: tamamlanırsa en yüksek flush olacak draw (genelde elinde o rengin ası).'},
+ {k:'blok',t:'Blokör',m:['blokör'],d:'Elindeki kartın rakibin belirli ellere sahip olma ihtimalini azaltması. A5s ile 3-bet yaparken elindeki as, rakibin AA veya AK olma ihtimalini düşürür.'},
+ {k:'suit',t:'Suited (s)',m:['suited'],d:'İki kart aynı renk. AKs: maça as ve maça kral gibi. Flush yapabildiği için offsuit halinden biraz daha değerlidir.'},
+ {k:'off',t:'Offsuit (o)',m:['offsuit'],d:'İki kart farklı renk. AKo. Grafiklerde sol alt üçgen offsuit elleri gösterir.'},
+ {k:'conn',t:'Connector',m:['connector'],d:'Ardışık iki kart: 9-8, 7-6. Suited connector: aynı renk ardışık kartlar. Gapper: arasında boşluk olan (9-7).'},
+ {k:'bw',t:'Broadway',m:['broadway'],d:'T, J, Q, K, A kartları. Bunlardan oluşan düz (T-J-Q-K-A) de broadway diye anılır.'},
+ {k:'dry',t:'Kuru board',m:['kuru board','kuru'],d:'Bağlantısız, farklı renk kartlardan oluşan board: K-7-2 üç ayrı renk. Draw az, el gücü pek değişmez. Küçük c-bet\'e uygundur.'},
+ {k:'wet',t:'Islak board',m:['ıslak'],d:'Ardışık ve aynı renk kartlar içeren board: 9-8-7 iki kupa. Çok sayıda draw var, turn ve river\'da el gücü çok değişir.'},
+ {k:'mw',t:'Multiway',m:['multiway'],d:'İkiden fazla oyuncunun olduğu pot. Blöf zorlaşır çünkü herkesin fold etmesi gerekir.'},
+ {k:'pol',t:'Polarize',m:['polarize'],d:'Range\'in ya çok güçlü eller ya da blöflerden oluşması, ortasının olmaması. Büyük betler genelde polarizedir.'},
+ {k:'mdf',t:'MDF (minimum savunma sıklığı)',m:['minimum savunma','MDF'],d:'Rakibin blöflerinin otomatik kâr etmemesi için call ya da raise ile devam etmen gereken el oranı: pot / (pot + bet). Yarım pot bet\'e karşı %67.'},
+ {k:'cs',t:'Calling station',m:['calling station','station'],d:'Neredeyse her bet\'e call eden, nadiren fold eden oyuncu. Ona blöf yapılmaz, ince değer bet yapılır.'},
+ {k:'nit',t:'Nit',m:['nit'],x:1,d:'Çok az ve sadece güçlü ellerle oynayan oyuncu. Aksiyon gösterdiğinde güçlüdür; blindlerini çalabilirsin.'},
+ {k:'sp',t:'Sıkı-pasif',m:['sıkı-pasif','pasif'],d:'Sıkı: az el oynar. Pasif: bet ve raise yerine check ve call tercih eder. Böyle biri aniden agresifleşirse genelde güçlüdür.'},
+ {k:'lag',t:'LAG',m:['LAG'],x:1,d:'Loose-aggressive: çok el oynayan ve sık bet/raise yapan oyuncu. Range\'i geniş, daha sık blöf yapar.'},
+ {k:'fish',t:'Balık (fish)',m:['balık'],d:'Zayıf, hata yapan oyuncu. Genelde çok el oynar, çok call eder, limp eder.'},
+ {k:'tilt',t:'Tilt',m:['tilt'],d:'Kayıp ya da sinir sonrası duygusal ve kötü karar vermek. En pahalı sızıntı.'},
+ {k:'expl',t:'Exploit',m:['exploit'],d:'Rakibin belli bir hatasından yararlanmak için standart stratejiden bilerek sapmak. Örnek: hiç blöf yapmayan oyuncunun river raise\'ine hep fold.'},
+ {k:'ini',t:'İnisiyatif',m:['inisiyatif'],d:'Son agresif hamleyi yapan oyuncu olmak. Preflop raise eden flop\'ta inisiyatife sahiptir ve c-bet ile potu kazanma şansı yüksektir.'},
+ {k:'tell',t:'Tell',m:['tell'],d:'Rakibin elinin gücü hakkında bilgi veren davranışı: bet hızı, el hareketi, konuşma, duruş.'},
+ {k:'base',t:'Baseline',m:['baseline'],d:'Oyuncunun sıradan, baskısız bir eldeki normal davranışı. Tell, bu normalden sapmadır.'},
+ {k:'bb_',t:'Blocker bet',m:['blocker bet'],d:'Pozisyonsuz oyuncunun river\'da yaptığı küçük bet. Amaç rakibin daha büyük bet yapmasını engelleyip ucuza showdown\'a gitmek.'}
+];
+const GM={};GL.forEach(g=>GM[g.k]=g);
+const GS=[...GL].sort((a,b)=>Math.max(...b.m.map(x=>x.length))-Math.max(...a.m.map(x=>x.length)));
+const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const GRX=new RegExp('(^|[^\\p{L}\\p{N}])(?:'+GS.map(g=>'('+[...g.m].sort((a,b)=>b.length-a.length).map(esc).join('|')+')'+(g.x?'(?![\\p{L}\\p{N}])':'\\p{L}*')).join('|')+')','giu');
+function link(root){if(!root)return;const seen=new Set(),ns=[];
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,.grid,.cd,summary,.fb h3,.gloss,.seat,h1,.tag,.term,.pill,.key,.opts,.chips,.mean')?2:1});
+  while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{const t=n.nodeValue;let m,last=0,fr=null;GRX.lastIndex=0;
+    while((m=GRX.exec(t))){const gi=m.findIndex((x,i)=>i>1&&x!==undefined)-2,g=GS[gi],st0=m.index+m[1].length;
+      if(!g||seen.has(g.k))continue;seen.add(g.k);fr=fr||document.createDocumentFragment();
+      fr.append(t.slice(last,st0));const b=document.createElement('button');b.className='term';b.dataset.g=g.k;b.textContent=m[0].slice(m[1].length);fr.append(b);last=m.index+m[0].length}
+    if(fr){fr.append(t.slice(last));n.replaceWith(fr)}})}
+let gBack=null;
+function openG(k,from){const g=GM[k];if(!g)return;gBack=from;$('shT').textContent=g.t;$('shD').textContent=g.d;$('sheet').hidden=false;$('shC').focus()}
+function closeG(){$('sheet').hidden=true;if(gBack&&gBack.focus)gBack.focus();gBack=null}
+function renderGloss(){const l=$('glossList');l.textContent='';[...GL].sort((a,b)=>a.t.localeCompare(b.t,'tr')).forEach(g=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=g.t;dd.textContent=g.d;l.append(dt,dd)})}
+
+/* tells */
+const MN={G:['mG','Genelde güçlü'],Z:['mZ','Genelde zayıf / blöf'],O:['mO','Orta el / draw'],I:['mO','İzle ve not al']};
+const TL=[
+ ['Bahis kalıpları',[
+  ['Pasif oyuncu river\'da raise ya da check-raise yapıyor','G',3,'Düşük stake canlı oyunlarda pasif oyuncuların geç sokaktaki raise\'i neredeyse hiç blöf değildir.','Top pair ve overpair gibi tek çift ellerle fold et.'],
+  ['Zayıf oyuncu min-raise yapıyor','G',3,'Amatörler min-raise\'i genelde "kaçmasın" diye çok güçlü ellerle yapar. Fiyat ucuz görünür ama bu bir tuzaktır.','Tek çiftle devam etme, sadece iki çift ve üstüyle oyna.'],
+  ['Preflop limp, sonra raise gelince re-raise (limp-reraise)','G',3,'Ev oyunlarında bu hareket çoğunlukla AA ya da KK\'dır.','QQ ve AK\'nın altındaki elleri bırak.'],
+  ['Uzun düşünüp check-raise','G',2,'Amatörler blöf check-raise\'ini nadiren yapar. Uzun düşünmek genelde "en çok parayı nasıl alırım" hesabıdır.','Güçlü bir range\'e karşı oynadığını varsay.'],
+  ['Pasif oyuncu, draw tamamlayan kartta aniden büyük bet','G',2,'Önceki sokaklarda check-call yapan biri flush ya da düz kartı gelince agresifleşiyorsa çoğu zaman o kartı yapmıştır.','Tek çiftle potu küçük tut, büyük pot oynama.'],
+  ['River\'da pozisyonsuz küçük bet (potun 1/4\'ü civarı)','O',2,'Genelde ucuza showdown\'a gitmek isteyen orta el (blocker bet). Bazen nutlarla "call alayım" bet\'i.','Bluffcatcher\'la call et. Sıkı oyuncuya karşı raise blöfü düşünülebilir, station\'a karşı değil.'],
+  ['Flop ve turn\'de hızlı call','O',2,'Hızlı call genelde düşünmeye gerek duyulmayan draw veya orta el demektir. Çok güçlü eller çoğunlukla raise ya da uzun düşünmeyle gelir.','Draw tamamlayan kartlarda yavaşla, boş kartlarda bet etmeye devam et.'],
+  ['Bet boyutu el gücüne göre değişiyor','I',2,'Birçok amatör güçlüyken büyük, draw\'dayken küçük bet eder (ya da tam tersi). Showdown\'da açılan ellerle bet boyutlarını eşleştir.','Gördüğün kalıbı not et ve o oyuncuya karşı kullan.'],
+  ['Blöfü yakalanmış oyuncu her şeye bet ediyor','Z',2,'Agresif oyuncunun range\'i geniştir, ortalama eli daha zayıftır.','Bluffcatcher\'larla daha sık call et. Güçlü elle ona bet ettir, erken raise etme.']
+ ]],
+ ['Fiziksel davranışlar',[
+  ['Bet ederken elleri titriyor','G',3,'Titreme adrenalin işaretidir ve çoğunlukla büyük elden gelir. Blöf yapan genelde kendini kontrol eder.','Tek çiftle fold et. En güvenilir fiziksel tell\'lerden biri.'],
+  ['Sırası gelmeden kartlarını fold için hazırlıyor','Z',3,'Elini bırakacağını açıkça gösteriyor.','Ondan sonra konuşuyorsan blindleri çalmak için daha geniş aç.'],
+  ['Bet ettikten sonra omuz silkme, iç çekme, "ne yapsam" konuşması','G',2,'Klasik ters davranış: güçlü olan zayıf görünmeye çalışır.','Call etmek için daha güçlü el iste.'],
+  ['Bet sonrası donup kalma, nefes tutma, hiç konuşmama','Z',2,'Blöf yapan oyuncu dikkat çekmemek için hareketsizleşir ve sessizleşir.','Bluffcatcher\'la call\'a eğil, ama önce oyuncunun baseline\'ını bil.'],
+  ['Bet sonrası rahat, sohbet ediyor, gülüyor','G',2,'Gerçek rahatlık genelde güçlü ele işarettir; blöf eden gerilir.','Sınırdaki call\'ları bırak.'],
+  ['Sert, gösterişli şekilde chip atıyor','Z',2,'Göz korkutmaya çalışmak çoğu zaman zayıflığın işaretidir: "güçlü görün".','Oyuncu sıkı değilse call\'a eğil.'],
+  ['Flop açılınca hemen chiplerine bakıyor','G',2,'Flop\'u beğenen oyuncu istemsizce bet etmeye hazırlanır.','Bu oyuncuya blöf c-bet\'i yapma.'],
+  ['Flop açılınca kartlarına tekrar bakıyor','O',2,'Genelde iki renk board\'da elinde o renkten kart olup olmadığını kontrol eder. Set ya da güçlü bir el olsa hatırlardı.','Çok güçlü el ihtimalini azalt; o renk tamamlanırsa dikkat et.'],
+  ['Sırası gelmeden chip hazırlıyor','G',2,'Bet ya da call etmeye niyetli, ilgilendiği bir el var.','Ona karşı blöf etme.'],
+  ['Göz teması: bakışını kaçırıyor ya da zorla bakıyor','I',1,'Kişiden kişiye çok değişir, tek başına güvenilmez.','Sadece o oyuncunun baseline\'ını iyi biliyorsan kullan.']
+ ]]
+];
+function renderTells(){$('tellBody').innerHTML=TL.map(([h,items])=>`<h2>${h}</h2>`+items.map(([b,m,r,d,y])=>`<div class="tl"><h3>${b}</h3><div class="meta"><span class="mean ${MN[m][0]}">${MN[m][1]}</span><span>Güvenilirlik <span class="rel">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</span></span></div><p>${d}</p><p class="do">Ne yap: ${y}</p></div>`).join('')).join('');
+  document.querySelectorAll('#tellBody .tl').forEach(link);link(document.querySelector('#okuma .head'));document.querySelectorAll('#okuma .rule').forEach(link)}
+
+/* course */
+const U=[
+ {t:'Masa ve pozisyonlar',c:[
+  {h:'Blindler ve bb',p:'Her elde iki oyuncu zorla para koyar: <b>small blind</b> (SB) yarım birim, <b>big blind</b> (BB) tam birim. Pokerde miktarlar big blind cinsinden söylenir ve <b>bb</b> diye yazılır. 10/20 oynuyorsanız 1bb = 20 chip. "100bb stack" önünde 2000 chip var demek.',v:{tbl:'BTN',seats:{SB:'0.5bb',BB:'1bb',BTN:'Dağıtıcı'},mid:'Pot 1.5bb'}},
+  {h:'Button ve konuşma sırası',p:'<b>Button</b> (BTN) dağıtıcı koltuğudur, her elde bir sola kayar. Preflop\'ta BB\'nin solundaki oyuncu ilk konuşur, BB en son. Flop\'tan sonra sıra değişir: SB ilk, BTN en son konuşur.'},
+  {h:'Koltuk isimleri',p:'6 kişilik masada preflop konuşma sırası:<br><b>UTG</b> (ilk konuşan) → <b>MP</b> (orta) → <b>CO</b> (cutoff, button\'ın sağı) → <b>BTN</b> → <b>SB</b> → <b>BB</b>.<br><br>9 kişilik masada UTG ile CO arasına UTG+1, UTG+2, LJ ve HJ girer. Kaç kişi olursanız olun button\'dan geriye doğru sayarsın: button\'ın sağı CO, onun sağı HJ.',v:{tbl:'BTN',seats:{UTG:'1. konuşur',MP:'2.',CO:'3.',BTN:'4.',SB:'5.',BB:'6.'},mid:'Preflop sırası'}},
+  {h:'Pozisyon neden önemli',p:'Son konuşan oyuncu, rakiplerin ne yaptığını görüp karar verir. Buna <b>pozisyonda</b> olmak denir (IP). Önce konuşmak zorundaysan <b>pozisyonsuzsun</b> (OOP). Bilgi para demektir: bu yüzden button\'dan çok el, UTG\'den az el oynanır.'}
+ ],q:[
+  {q:'Flop\'tan sonra en son kim konuşur?',o:['SB','BB','BTN','UTG'],a:2,w:'Button flop, turn ve river\'da her zaman en son konuşur. Bu yüzden en kârlı koltuktur.'},
+  {q:'5/10 oynanıyor, önünde 400 chip var. Kaç bb\'sin?',o:['40bb','80bb','400bb'],a:0,w:'Big blind 10. 400 ÷ 10 = 40bb.'},
+  {q:'Preflop\'ta ilk kim konuşur?',o:['SB','UTG','BTN'],a:1,w:'Blindler zaten para koyduğu için preflop sıra BB\'nin solundaki UTG\'den başlar.'}
+ ]},
+ {t:'Hamlelerin isimleri',c:[
+  {h:'Temel hamleler',p:'<b>Check:</b> bet yokken pas geçmek. <b>Bet:</b> o sokakta ilk parayı koymak. <b>Call:</b> bet\'i eşitlemek. <b>Raise:</b> bet\'i artırmak. <b>Fold:</b> elini bırakmak. Bunları zaten biliyorsun; sonraki kartlar bunların özel isimleri.'},
+  {h:'Preflop: limp, açılış, 3-bet',p:'<b>Limp:</b> raise etmeden sadece 1bb ödeyerek girmek.<br><b>Açılış</b> (open): pota ilk giren oyuncunun raise\'i, genelde 2.5-3bb.<br><b>3-bet:</b> açılışa yapılan re-raise.<br><b>4-bet:</b> 3-bet\'e yapılan re-raise.<br><br>Örnek: UTG 3bb açar → CO 9bb yapar (3-bet) → UTG 22bb yapar (4-bet). Sayma mantığı: BB 1. bahis, açılış 2., re-raise 3.'},
+  {h:'Flop sonrası isimler',p:'<b>C-bet:</b> preflop\'ta raise eden oyuncunun flop\'ta da bet etmesi.<br><b>Check-raise:</b> önce check, rakip bet edince raise.<br><b>Donk bet:</b> pozisyonsuz oyuncunun, preflop\'ta raise edene sıra gelmeden bet etmesi.<br><b>Barrel:</b> üst üste sokaklarda bet etmek. Turn\'de ikinci barrel, river\'da üçüncü.'},
+  {h:'Bet boyutları',p:'Bet\'ler pota göre söylenir: "1/3 pot", "yarım pot", "pot". Pot 30 ise 1/3 pot bet 10 eder. <b>Overbet:</b> pottan büyük bet. <b>Min-raise:</b> en küçük raise, önceki bet\'in iki katı. <b>All-in:</b> tüm stack.'}
+ ],q:[
+  {q:'CO 2.5bb açtı, BTN 8bb yaptı. BTN ne yaptı?',o:['Limp','3-bet','4-bet','C-bet'],a:1,w:'Açılış 2. bahis, ona yapılan re-raise 3-bet.'},
+  {q:'Preflop\'ta raise ettin, rakip call etti. Flop\'ta yine bet ettin. Bu bet\'in adı?',o:['C-bet','Donk bet','Check-raise'],a:0,w:'Preflop\'ta raise eden oyuncunun flop\'taki devam bet\'i: continuation bet, kısaca c-bet.'},
+  {q:'Pot 60. Yarım pot bet kaç eder?',o:['20','30','60'],a:1,w:'60\'ın yarısı 30.'}
+ ]},
+ {t:'El isimleri',c:[
+  {h:'Ellerin yazılışı',p:'A, K, Q, J ve <b>T</b> (10) kartları. Renk yerine harf kullanılır: <b>AKs</b> aynı renk (suited) as-kral, <b>AKo</b> farklı renk (offsuit). <b>77</b> gibi iki aynı kart cep çifti (pocket pair).',v:{h:'As Ks',b:'Ah Kd',lab:['AKs','AKo']}},
+  {h:'El aileleri',p:'<b>Broadway:</b> T ve üstü kartlar (KQ, AJ, QT).<br><b>Connector:</b> ardışık iki kart (98, 76). Aynı renkse suited connector.<br><b>Gapper:</b> arasında bir boşluk olan kartlar (97, J9).<br><b>Suited as:</b> as ve aynı renkten küçük kart (A5s).'},
+  {h:'Kicker ve domine',p:'Aynı kartla çift yapan iki oyuncudan yan kartı büyük olan kazanır; bu yan karta <b>kicker</b> denir. Board A-9-4. Sen AJ, rakip AK: ikiniz de as çifti, ama K kicker J\'yi yener. AJ, AK karşısında <b>domine</b> olmuş eldir ve yaklaşık %25 kazanır.',v:{b:'Ac 9d 4s',h:'Ad Jc',lab:['Board','Senin elin']}}
+ ],q:[
+  {q:'KQs ne demek?',o:['Farklı renk K ve Q','Aynı renk K ve Q','Kral çifti'],a:1,w:'s = suited, yani aynı renk.'},
+  {q:'Board K-7-2. Sen KJ, rakip KQ. Kim önde?',o:['Sen','Rakip','Eşit'],a:1,w:'İkiniz de kral çifti. Rakibin kicker\'ı (Q) seninkinden (J) büyük.'},
+  {q:'Hangisi suited connector?',o:['9♠ 8♠','9♠ 8♦','J♠ 8♠'],a:0,w:'9♠ 8♦ farklı renk. J♠ 8♠ ardışık değil, arada boşluk var.'}
+ ]},
+ {t:'Flop\'tan sonra elin ne?',c:[
+  {h:'Çift türleri',p:'Board 9-6-2 olsun.<br>Elinde A9: <b>top pair</b> (board\'daki en yüksek kartla çift).<br>Elinde 76: ikinci çift (middle pair).<br>Elinde JJ: <b>overpair</b> (board\'daki her karttan büyük cep çifti).<br>Elinde 44: board\'dan küçük cep çifti (underpair).',v:{b:'9c 6d 2s',h:'Jh Jd',lab:['Board','Overpair']}},
+  {h:'TPTK ve overcard',p:'<b>TPTK</b>, top pair top kicker demek: 9-6-2 board\'da A9. <b>Overcard</b>, board\'daki en yüksek karttan büyük kart. 9-6-2 board\'da AK\'nın iki overcard\'ı var: henüz çift yok ama A ya da K gelirse top pair olur.'},
+  {h:'Set ve trips',p:'Cep çiftin board\'daki bir kartla üçlü olursa <b>set</b>: elinde 6-6, board 9-6-2. Board\'da çift varken elindeki tek kartla üçlü olursan <b>trips</b>: elinde 9-8, board 9-9-2. Set daha gizli olduğu için daha çok para kazandırır.',v:{b:'9c 6d 2s',h:'6h 6s',lab:['Board','Set']}},
+  {h:'Nut',p:'O board\'da mümkün olan en iyi ele <b>nut</b> denir. Board\'da üç kupa varsa ve elinde kupa as varsa nut flush\'ın var. "Nutlara yakın" demek, seni çok az elin yendiği durum.'}
+ ],q:[
+  {q:'Board 8-5-2, elin 9-9. Elinin adı?',o:['Top pair','Overpair','Set'],a:1,w:'99 board\'daki en yüksek karttan (8) büyük cep çifti: overpair.'},
+  {q:'Board Q-7-3, elin 7-7.',o:['Set','Trips','İki çift'],a:0,w:'Cep çiftin board\'daki 7 ile üçlü oldu: set.'},
+  {q:'Board J-6-4, elin A-K.',o:['Top pair','İki overcard','Overpair'],a:1,w:'Çiftin yok ama A ve K, board\'daki en yüksek karttan (J) büyük: iki overcard.'}
+ ]},
+ {t:'Draw\'lar ve outlar',c:[
+  {h:'Draw ve out',p:'<b>Draw</b>, henüz tamamlanmamış el: bir kart daha gelirse flush ya da düz olacak. <b>Out</b>, gelirse elini kazanan ele çevirecek her kart. Out saymak, bir draw\'ı ne kadar para için kovalayacağını hesaplamanın ilk adımı.'},
+  {h:'Flush draw: 9 out',p:'Elinde iki kupa, board\'da iki kupa: dört kupan var. Destede 13 kupa var, 4\'ünü görüyorsun, 9\'u kaldı. Yani 9 out.',v:{b:'Kh 9h 2c',h:'Ah 6h',lab:['Board','Flush draw']}},
+  {h:'Düz draw\'ları',p:'<b>Açık uçlu düz draw</b> (OESD): elinde 9-8, board\'da 7-6. 5 ya da 10 gelirse düz. Her birinden 4 kart: 8 out.<br><b>Gutshot</b> (iç düz): elinde T-9, board\'da 7-6. Sadece 8 gelirse düz: 4 out.',v:{b:'7h 6s 2c',h:'9c 8d',lab:['Board','Açık uçlu']}},
+  {h:'Backdoor',p:'Flop\'ta aynı renkten sadece 3 kartın varsa flush için hem turn hem river\'ın o renkten gelmesi gerekir. Buna <b>backdoor</b> draw denir. Tek başına zayıftır ama bet etmek için ek bir sebeptir.'}
+ ],q:[
+  {q:'Flush draw\'ın kaç outu var?',o:['4','8','9','13'],a:2,w:'13 kartlık renkten 4\'ünü görüyorsun, 9 kaldı.'},
+  {q:'Elinde J-T, board Q-9-3. Düz için kaç outun var?',o:['4','8','9'],a:1,w:'K ya da 8 gelirse düz: 4 K + 4 tane 8 = 8 out. Açık uçlu düz draw.'},
+  {q:'Elinde K-Q, board J-9-2. Düz için kaç outun var?',o:['4','8','6'],a:0,w:'Sadece 10 gelirse K-Q-J-T-9 düzü olur: 4 out. Bu bir gutshot.'}
+ ]},
+ {t:'Equity ve pot oranı',c:[
+  {h:'Equity',p:'<b>Equity</b>, elinin şu anki kazanma yüzdesi: kartlar sonuna kadar açılsa potun ne kadarı senin. Örnek: flop\'ta flush draw, top pair\'e karşı yaklaşık %35 kazanır.'},
+  {h:'Hızlı hesap: 2 ve 4 kuralı',p:'Tek kart gelecekse <b>out × 2</b>. Flop\'ta all-in olup iki kart gelecekse <b>out × 4</b>.<br><br>Flush draw (9 out): turn\'de 9 × 2 ≈ %18-20. Flop\'ta all-in: 9 × 4 ≈ %35.'},
+  {h:'Pot oranı',p:'Call etmeye değer mi? Ödeyeceğin miktarı, call ettikten sonra oluşacak toplam pota böl.<br><br>Pot 100, rakip 50 bet etti. Call 50, toplam pot 100 + 50 + 50 = 200. 50 ÷ 200 = <b>%25</b>. Elin %25\'ten fazla kazanıyorsa call kârlı. Bu yüzdeye <b>gereken equity</b> denir.'},
+  {h:'Implied odds',p:'Draw tamamlandığında rakipten daha fazla para alabileceksen, bugünkü oran biraz yetmese de call edebilirsin. Buna <b>implied odds</b> denir. Rakip all-in ise sonrasında alınacak para yoktur, sadece pot oranına bakılır.'}
+ ],q:[
+  {q:'Turn\'desin, 8 outun var. Equity\'in yaklaşık kaç?',o:['%8','%16','%32'],a:1,w:'Tek kart gelecek: 8 × 2 = %16.'},
+  {q:'Pot 60, rakip 30 bet etti. Call için gereken equity?',o:['%25','%33','%50'],a:0,w:'30 ÷ (60 + 30 + 30) = 30 ÷ 120 = %25.'},
+  {q:'Pot 40, rakip 40 ile all-in. Turn\'de flush draw\'ın var (yaklaşık %20). Ne yaparsın?',o:['Call','Fold'],a:1,w:'Gereken equity 40 ÷ 120 = %33. Senin %20\'n var, all-in olduğu için implied odds da yok: fold.'}
+ ]},
+ {t:'Range ve oyuncu tipleri',c:[
+  {h:'Range',p:'Rakibin elini tam bilemezsin. Onun yerine "bu hareketi hangi ellerle yapar" diye düşünürsün. Bu el listesine <b>range</b> (aralık) denir. UTG\'den açan sıkı birinin range\'i büyük çiftler, AK, AQ. Button\'dan açanın range\'i çok daha geniş.'},
+  {h:'Oyuncu tipleri',p:'<b>Sıkı</b> (tight): az el oynar. <b>Gevşek</b> (loose): çok el oynar.<br><b>Pasif:</b> check ve call sever. <b>Agresif:</b> bet ve raise sever.<br><b>Nit:</b> aşırı sıkı. <b>LAG:</b> gevşek ve agresif.<br><b>Calling station:</b> neredeyse her bet\'e call eden.<br><b>Balık</b> (fish): sık hata yapan zayıf oyuncu.'},
+  {h:'Değer bet ve blöf',p:'<b>Değer bet:</b> daha kötü ellerin call etmesi için güçlü elle bet.<br><b>Blöf:</b> daha iyi elleri fold ettirmek için zayıf elle bet.<br><b>Semi-blöf:</b> şimdilik zayıf ama iyi draw\'ı olan elle bet.<br><b>Bluffcatcher:</b> sadece blöfleri yenen orta el.'},
+  {h:'Showdown',p:'Son bet\'ten sonra kartların açılmasına <b>showdown</b> denir. Showdown değeri olan el: bet etmeden de kazanabilecek kadar iyi el, örneğin orta bir çift.'}
+ ],q:[
+  {q:'Her bet\'e call eden oyuncuya ne denir?',o:['Nit','Calling station','LAG'],a:1,w:'Calling station: fold etmeyi sevmeyen oyuncu.'},
+  {q:'Calling station\'a karşı hangisi daha kârlı?',o:['Blöf','Değer bet'],a:1,w:'Fold etmeyen birine blöf işlemez. Ama daha kötü elleriyle call ettiği için değer bet\'ler çok para kazandırır.'},
+  {q:'Elinde nut flush var ve bet ediyorsun. Bu bir:',o:['Blöf','Değer bet','Semi-blöf'],a:1,w:'En iyi elle, daha kötülerin call etmesi için bet: değer bet.'}
+ ]},
+ {t:'Board ve stack',c:[
+  {h:'Kuru ve ıslak board',p:'<b>Kuru board:</b> kartlar bağlantısız ve farklı renk (K-7-2 üç ayrı renk). Draw az, el gücü pek değişmez.<br><b>Islak board:</b> ardışık ve aynı renk kartlar (9♥ 8♥ 7♣). Çok draw var, turn ve river\'da el gücü çok değişir.',v:{b:'9h 8h 7c',lab:['Islak board']}},
+  {h:'Multiway',p:'İkiden fazla oyuncunun olduğu pota <b>multiway</b> denir. Blöf zorlaşır çünkü herkesin fold etmesi gerekir.'},
+  {h:'Efektif stack',p:'İki oyuncudan küçük olanın stack\'i <b>efektif stack</b>tir. Senin 200bb\'in, rakibin 50bb\'si varsa bu elde en fazla 50bb kazanıp kaybedebilirsin.'},
+  {h:'SPR',p:'<b>SPR</b> = efektif stack ÷ flop\'taki pot. Pot 20, efektif stack 60 ise SPR 3. SPR düşükse top pair ile all-in\'e gitmek doğaldır. Yüksekse tek çiftle büyük pot oynama.'}
+ ],q:[
+  {q:'Hangisi ıslak board?',o:['A♠ 7♦ 2♣','J♥ T♥ 9♣','K♣ K♦ 3♠'],a:1,w:'J-T-9 ardışık ve iki kupa: çok sayıda düz ve flush draw var.'},
+  {q:'Senin 150bb, rakibin 60bb var. Efektif stack?',o:['60bb','150bb','210bb'],a:0,w:'Küçük olan stack: 60bb.'},
+  {q:'Flop\'ta pot 10bb, efektif stack 80bb. SPR kaç?',o:['8','80','0.125'],a:0,w:'80 ÷ 10 = 8.'}
+ ]}
+];
+let LD=[];try{LD=JSON.parse(localStorage.getItem('hc.learn'))||[]}catch(e){}
+const saveL=()=>{try{localStorage.setItem('hc.learn',JSON.stringify(LD))}catch(e){}};
+if(!S.learn)S.learn={u:null,i:0,pick:null};
+function lv(v){if(!v)return'';
+  if(v.tbl){const seats={};POS.forEach(p=>{if(v.seats[p])seats[p]={t:v.seats[p]}});return table(v.tbl,seats,`<span class="pot">${v.mid}</span>`)}
+  const lab=v.lab||[];
+  return `<div class="lv">${v.b?`<div><div class="board">${cards(v.b)}</div><span>${lab[0]||''}</span></div>`:''}${v.h?`<div><div class="board">${cards(v.h)}</div><span>${lab[1]||''}</span></div>`:''}</div>`}
+function renderLearn(){const L=S.learn,el=$('learnBody');$('dersler').classList.toggle('inunit',L.u!==null);
+  if(L.u===null){const nx=U.findIndex((_,i)=>!LD.includes(i));
+    el.innerHTML=`<div class="lprog"><b>${LD.length} / ${U.length}</b> ünite tamamlandı<div><u style="width:${LD.length/U.length*100}%"></u></div></div>`+
+    U.map((u,i)=>(i===0?'<h2>1. Terimler</h2>':(u.s&&!U[i-1].s)?'<h2>2. Poker matematiği</h2><p class="sub" style="margin-bottom:12px">Yüzdeden başlar, EV ve kombinasyona kadar gider. Her şey adım adım.</p>':'')+`<button class="unit${LD.includes(i)?' done':''}${i===nx?' cur':''}" data-unit="${i}"><span class="un">${u.s?i-7:i+1}</span><span class="ut"><b>${u.t}</b><small>${u.c.length} kart · ${u.q.length} soru${LD.includes(i)?' · bitti':i===nx?' · sıradaki':''}</small></span></button>`).join('')+
+    (nx<0?'<div class="rule">Kursu bitirdin. Şimdi Preflop sekmesiyle başla, sonra Eller ve Oranlar. Takıldığın terime dokunarak hatırlayabilirsin.</div>':'');
+    return}
+  const u=U[L.u],steps=[...u.c.map(c=>({c})),...u.q.map(q=>({q}))],n=steps.length;
+  let body='';
+  if(L.i>=n){body=`<div class="lcard"><h3>Ünite bitti</h3><p>${u.t} tamam. ${L.u+1<U.length?`Sıradaki: <b>${U[L.u+1].t}</b>.`:'Bütün üniteleri bitirdin.'}</p></div><button class="next" id="lNext">${L.u+1<U.length?'Sonraki ünite':'Alıştırmalara geç'}</button>`}
+  else{const s=steps[L.i];
+    if(s.c)body=`<div class="lcard"><h3>${s.c.h}</h3>${lv(s.c.v)}<p>${s.c.p}</p></div><button class="next" id="lNext">Devam</button>`;
+    else{const q=s.q,done=L.pick!==null;
+      body=`<div class="lcard"><p class="tip">Soru ${L.i-u.c.length+1} / ${u.q.length}</p><h3>${q.q}</h3><div class="opts">${q.o.map((o,k)=>`<button class="opt${done?(k===q.a?' ok':k===L.pick?' no':' dim'):''}" data-lq="${k}"${done?' disabled':''}>${o}</button>`).join('')}</div>
+      ${done?`<div class="fb ${L.pick===q.a?'good':'bad'}"><h3>${L.pick===q.a?'Doğru':'Doğrusu: '+q.o[q.a]}</h3><p>${q.w}</p><button class="next" id="lNext">Devam</button></div>`:''}</div>`}}
+  el.innerHTML=`<button class="back" id="lBack">← Üniteler</button><p class="tip">${u.s?'Matematik '+(L.u-7):'Terimler '+(L.u+1)} · ${u.t}</p><div class="lprog"><div><u style="width:${Math.min(L.i,n)/n*100}%"></u></div></div>${body}`;
+  el.querySelectorAll('.lcard').forEach(link)}
+function learnClick(b){const L=S.learn;
+  if(b.dataset.unit!==undefined){L.u=+b.dataset.unit;L.i=0;L.pick=null;renderLearn();scrollTo(0,0);return true}
+  if(b.dataset.lq!==undefined){L.pick=+b.dataset.lq;renderLearn();return true}
+  if(b.id==='lBack'){L.u=null;renderLearn();return true}
+  if(b.id==='lNext'){const u=U[L.u],n=u.c.length+u.q.length;
+    if(L.i>=n){if(!LD.includes(L.u)){LD.push(L.u);saveL()}if(L.u+1<U.length){L.u++;L.i=0;L.pick=null;renderLearn()}else{L.u=null;go('preflop',true)}scrollTo(0,0);return true}
+    L.i++;L.pick=null;if(L.i>=n&&!LD.includes(L.u)){LD.push(L.u);saveL()}renderLearn();scrollTo(0,0);return true}
+  return false}
+
+U.push(
+ {s:1,t:'Yüzde ve oran',c:[
+  {h:'Yüzde nedir',p:'Yüzde, "100 seferde kaç kere" demek. %25 = 100 seferde 25 kere = 4 seferde 1 kere.<br><br>Kesirden yüzdeye geçmek için üstü alta böl, 100 ile çarp:<br>1/4 = 0.25 = <b>%25</b><br>1/3 = 0.33 = <b>%33</b><br>1/5 = 0.20 = <b>%20</b><br>9/46 = 0.196 = <b>%19.6</b>'},
+  {h:'Ezberlemen gereken kesirler',p:'1/2 = %50<br>1/3 = %33<br>1/4 = %25<br>1/5 = %20<br>1/6 = %17<br>1/8 = %12.5<br>1/10 = %10<br><br>Masada hesap makinesi yok; bu kesirleri bilirsen çoğu hesabı kafadan yaparsın.'},
+  {h:'Oran (odds) ile yüzde aynı şeyi söyler',p:'Pokerciler bazen "4\'e 1" der. Bu, 1 kere kazanmaya karşı 4 kere kaybetmek demek. Toplam 5 seferde 1 kazanç: <b>%20</b>.<br><br>Çevirme kuralı: "X\'e 1" → 1 ÷ (X + 1).<br>1\'e 1 → %50 · 2\'ye 1 → %33 · 3\'e 1 → %25 · 4\'e 1 → %20 · 9\'a 1 → %10.<br><br>Yüzdeden orana: (100 − yüzde) ÷ yüzde. %25 → 75 ÷ 25 = 3\'e 1.'}
+ ],q:[
+  {q:'3 seferde 1 kazanıyorsun. Yüzde kaç?',o:['%25','%33','%50'],a:1,w:'1 ÷ 3 = 0.33 = %33.'},
+  {q:'"4\'e 1" oran yüzde kaç eder?',o:['%20','%25','%40'],a:0,w:'4 kayıp + 1 kazanç = 5 sefer. 1 ÷ 5 = %20.'},
+  {q:'%25 kazanma şansı kaça 1 eder?',o:['4\'e 1','3\'e 1','2\'ye 1'],a:1,w:'(100 − 25) ÷ 25 = 75 ÷ 25 = 3. Yani 3\'e 1.'}
+ ]},
+ {s:1,t:'Olasılık ve deste',c:[
+  {h:'Olasılık formülü',p:'Olasılık = istediğin sonuç sayısı ÷ mümkün bütün sonuçlar.<br><br>Destede 52 kart var: 4 renk × 13 kart. Desteden rastgele bir kart çekince as gelme olasılığı 4 ÷ 52 = %7.7.'},
+  {h:'Görünmeyen kartları say',p:'Sen sadece kendi kartlarını ve board\'u görürsün. Diğerlerinin kartları da "bilinmeyen" sayılır.<br><br>Flop\'tan sonra: 52 − 2 (senin) − 3 (flop) = <b>47 kart</b>.<br>Turn\'den sonra: 52 − 2 − 4 = <b>46 kart</b>.<br><br>Rakiplerin fold ettiği kartlar da bilinmediği için hesaba katılmaz; ortalamada sonucu değiştirmez.'},
+  {h:'Tek kart olasılığı',p:'Turn\'desin, 9 outun var. River\'da out gelme olasılığı:<br>9 ÷ 46 = 0.196 = <b>%19.6</b>.<br><br>Flop\'tasın ve sadece turn\'e bakıyorsun: 9 ÷ 47 = %19.1.<br><br>Pratikte ikisine de "yaklaşık %20" diyebilirsin.'}
+ ],q:[
+  {q:'Flop açıldı. Kaç kart görmüyorsun?',o:['45','47','50'],a:1,w:'52 − 2 elin − 3 flop = 47.'},
+  {q:'Turn\'desin. Board\'da ve elinde hiç as yok. River\'da as gelme olasılığı?',o:['4 ÷ 46 ≈ %9','4 ÷ 52 ≈ %8','1 ÷ 13 ≈ %8'],a:0,w:'4 as da görünmeyen 46 kartın içinde: 4 ÷ 46 = %8.7.'},
+  {q:'Turn\'de 4 outun var (gutshot). River\'da gelme olasılığı yaklaşık kaç?',o:['%4','%9','%17'],a:1,w:'4 ÷ 46 = %8.7, yaklaşık %9.'}
+ ]},
+ {s:1,t:'Out saymak: incelikler',c:[
+  {h:'Aynı kartı iki kez sayma',p:'Elinde J♥ T♥, board 9♥ 8♣ 2♥. Flush için 9 kupa, düz için 4 Q + 4 tane 7 = 8 kart.<br><br>9 + 8 = 17 değil. Q♥ ve 7♥ hem kupa hem düz kartı, iki kez saydın. Doğrusu: 9 + 6 = <b>15 out</b>.',v:{b:'9h 8c 2h',h:'Jh Th',lab:['Board','15 out']}},
+  {h:'Kirli outlar',p:'Bazı outlar seni kazanan ele çevirmez. Örnekler:<br>• Flush\'ın gelir ama rakibin daha yüksek flush\'ı vardır.<br>• Out board\'u eşleştirir ve rakibin setini full house\'a çevirir.<br>• Overcard outları: A gelir, top pair yaparsın ama rakip iki çift ya da daha iyisini yapmıştır.<br><br>Şüphe varsa toplamdan 1-2 out düş.'},
+  {h:'Sık draw\'ların out sayısı',p:'Flush draw: <b>9</b><br>Açık uçlu düz draw: <b>8</b><br>Gutshot: <b>4</b><br>İki overcard: <b>6</b> (kirli)<br>Flush draw + açık uçlu: <b>15</b><br>Flush draw + gutshot: <b>12</b><br>Turn\'de setin var, full house ya da kare: <b>10</b><br>İki çiftten full house: <b>4</b>'}
+ ],q:[
+  {q:'Elinde K♥ J♥, board Q♥ 9♣ 4♥. Flush ya da düz için kaç out?',o:['12','13','16'],a:0,w:'9 kupa + 10\'lar (4 tane). T♥ zaten kupa sayıldı: 9 + 3 = 12.'},
+  {q:'Elinde A♦ Q♣, board 8♥ 5♠ 2♣. Kaç outun var?',o:['3','6','8'],a:1,w:'3 as + 3 kız = 6. Bu outlar seni top pair yapar ama kesin kazandırmaz, kirli outlardır.'},
+  {q:'Turn\'de setin var, board henüz çift değil. River\'da full house ya da kare için kaç out?',o:['7','10','13'],a:1,w:'Board\'daki 3 tek kartın her birinden 3\'er tane (9) + setinin dördüncü kartı (1) = 10.'}
+ ]},
+ {s:1,t:'İki kart: 4 kuralı neden çalışır',c:[
+  {h:'Flop\'tan river\'a',p:'Flop\'ta all-in olduysan hem turn hem river açılacak: outunu yakalamak için iki şansın var.<br><br>Doğru hesap, "iki kartta da kaçırma" olasılığını bulup 1\'den çıkarmaktır:<br>9 outla turn\'de kaçırma: 38 ÷ 47<br>River\'da da kaçırma: 37 ÷ 46<br>İkisinde de kaçırma: 38/47 × 37/46 = %65<br>Yakalama: 1 − %65 = <b>%35</b>'},
+  {h:'Kısayol: × 4',p:'Out × 4 hemen hemen aynı sonucu verir: 9 × 4 = %36 (gerçek %35).<br><br>Çok outta 4 kuralı abartır. 15 out × 4 = %60 ama gerçek %54. Düzeltme: 8\'den fazla outta <b>out × 4 − (out − 8)</b>. 15 × 4 − 7 = %53.'},
+  {h:'Dikkat: × 4 ne zaman kullanılır',p:'× 4 sadece iki kartı da <b>kesin</b> göreceksen doğrudur, yani rakip flop\'ta all-in olduysa.<br><br>Rakip flop\'ta normal bir bet yaptıysa turn\'de bir bet daha gelebilir. O zaman sadece bir kartı göreceğini varsay ve <b>× 2</b> kullan.'}
+ ],q:[
+  {q:'Flop\'ta 8 outla all-in\'e call ettin. Yaklaşık equity?',o:['%16','%32','%40'],a:1,w:'8 × 4 = %32 (gerçek %31.5).'},
+  {q:'Flop\'ta rakip yarım pot bet etti, stack\'ler derin. Flush draw\'ın var. Hangi kural?',o:['× 2','× 4'],a:0,w:'Turn\'de rakip tekrar bet edebilir, river\'ı bedava görme garantin yok. Bir kart için hesapla: × 2.'},
+  {q:'Flop\'ta 15 outla all-in. Düzeltilmiş 4 kuralı kaç verir?',o:['%60','%53','%45'],a:1,w:'15 × 4 − (15 − 8) = 60 − 7 = %53. Gerçek değer %54.'}
+ ]},
+ {s:1,t:'Pot oranı adım adım',c:[
+  {h:'Üç adım',p:'1. Ne kadar ödeyeceksin? (call)<br>2. Call\'dan sonra pot ne kadar olacak? (pot + rakibin bet\'i + senin call\'un)<br>3. Birinciyi ikinciye böl.<br><br>Pot 80, rakip 40 bet etti:<br>1. Call = 40<br>2. 80 + 40 + 40 = 160<br>3. 40 ÷ 160 = <b>%25</b>',v:{tbl:'BTN',seats:{BTN:'Sen',BB:'bet 40'},mid:'Pot 80'}},
+  {h:'Karşılaştır',p:'Equity\'in gereken equity\'den büyükse call uzun vadede para kazandırır, küçükse kaybettirir.<br><br>Turn\'de flush draw (%20), rakip yarım pot bet etti (gereken %25): %20 < %25 → fold. Rakip potun 1/4\'ü kadar bet etseydi (gereken %17): %20 > %17 → call.'},
+  {h:'Kısayol tablosu',p:'Bet boyutuna göre gereken equity:<br>Potun 1/4\'ü → %17<br>Potun 1/3\'ü → %20<br>Yarım pot → %25<br>Potun 2/3\'ü → %29<br>Potun 3/4\'ü → %30<br>Pot → %33<br>2 kat pot → %40<br><br>Bunu ezberlersen masada hesap yapmana gerek kalmaz.'}
+ ],q:[
+  {q:'Pot 50, rakip 50 bet etti. Gereken equity?',o:['%25','%33','%50'],a:1,w:'50 ÷ (50 + 50 + 50) = 50 ÷ 150 = %33.'},
+  {q:'Pot 90, rakip 30 bet etti (1/3 pot). Gereken equity?',o:['%20','%25','%33'],a:0,w:'30 ÷ (90 + 30 + 30) = 30 ÷ 150 = %20.'},
+  {q:'Turn\'de 8 outun var (%16). Rakip 1/3 pot bet etti. Ne yaparsın?',o:['Call','Fold'],a:1,w:'Gereken %20, senin %16. Implied odds büyük değilse fold.'}
+ ]},
+ {s:1,t:'Beklenen değer (EV)',c:[
+  {h:'EV nedir',p:'Bir kararı binlerce kez tekrarlasan ortalama kazancın. Pozitif EV (+EV) karar uzun vadede para kazandırır, negatif EV (−EV) kaybettirir. Tek bir eli kaybetmen kararın kötü olduğunu göstermez.'},
+  {h:'Call\'un EV\'si',p:'EV = (kazanma % × kazanacağın) − (kaybetme % × kaybedeceğin)<br><br>Pot 100, rakip 50 bet etti, equity\'in %30.<br>Kazanırsan: pot 100 + bet 50 = 150 alırsın.<br>Kaybedersen: call\'un 50 gider.<br>EV = 0.30 × 150 − 0.70 × 50 = 45 − 35 = <b>+10</b><br><br>Her call ortalama 10 kazandırır: doğru karar.'},
+  {h:'Blöfün EV\'si',p:'Pot 100, sen 50 blöf yapıyorsun. Rakip %40 fold ediyor.<br>Fold ederse potu alırsın: +100.<br>Call ederse 50 kaybedersin.<br>EV = 0.40 × 100 − 0.60 × 50 = 40 − 30 = <b>+10</b><br><br>Blöfün başa baş noktası: bet ÷ (pot + bet) = 50 ÷ 150 = %33. Rakip %33\'ten fazla fold ediyorsa blöf kârlı.'}
+ ],q:[
+  {q:'Pot 100, rakip 100 bet etti. Equity\'in %25. Call\'un EV\'si?',o:['+25','−25','0'],a:1,w:'0.25 × 200 − 0.75 × 100 = 50 − 75 = −25. Fold.'},
+  {q:'Pot 60, 30 blöf yapacaksın. Rakip en az yüzde kaç fold etmeli?',o:['%25','%33','%50'],a:1,w:'30 ÷ (60 + 30) = %33.'},
+  {q:'Doğru bir call yaptın ve eli kaybettin. Bu ne anlama gelir?',o:['Call yanlıştı','Kısa vadeli şans, karar yine doğru'],a:1,w:'EV uzun vadede çalışır. Doğru kararlar tek tek kaybedebilir, toplamda kazandırır.'}
+ ]},
+ {s:1,t:'Kombinasyon saymak',c:[
+  {h:'Bir el kaç şekilde gelir',p:'"AK" tek bir el değil, renklere göre farklı şekillerde gelebilir. Her şekle <b>kombinasyon</b> (combo) denir.<br><br>Cep çifti (AA): <b>6</b> kombinasyon<br>Suited (AKs): <b>4</b><br>Offsuit (AKo): <b>12</b><br>AK toplam: 16<br>Bütün eller: <b>1326</b>'},
+  {h:'Neden önemli',p:'Rakibin AA mı AK mı olduğunu düşünürken: AA\'nın 6, AK\'nın 16 kombinasyonu var. Başka bilgi yoksa AK neredeyse 3 kat daha olası.'},
+  {h:'Gördüğün kartlar kombinasyonu azaltır',p:'Board\'da bir as varsa geriye 3 as kalır:<br>AA: 3 kombinasyon (6 yerine)<br>AK: 3 × 4 = 12 (16 yerine)<br><br>Elinde de bir as varsa 2 as kalır:<br>AA: 1 kombinasyon<br>AK: 2 × 4 = 8<br><br>Buna blokör etkisi denir.'}
+ ],q:[
+  {q:'KK kaç kombinasyon?',o:['4','6','12'],a:1,w:'Her cep çifti 6 kombinasyon.'},
+  {q:'Board K-7-2. Rakibin KK olma kombinasyonu kaç?',o:['3','6','1'],a:0,w:'Board\'da bir K var, 3 K kaldı. 3 karttan 2\'li: 3 kombinasyon.'},
+  {q:'Rakip ya AA ya da AK. Board ve elinde as yok. Hangisi daha olası?',o:['AA','AK'],a:1,w:'AA 6, AK 16 kombinasyon. AK yaklaşık 2.7 kat daha olası.'}
+ ]},
+ {s:1,t:'Ezberlenecek olasılıklar',c:[
+  {h:'Preflop',p:'Cep çifti gelme: <b>%6</b> (17 elde 1)<br>AA gelme: 221 elde 1<br>Suited el gelme: %24<br>Cep çiftiyle flop\'ta set: <b>%12</b> (8 elde 1)<br>Suited elle flop\'ta flush: %1<br>Suited elle flop\'ta flush draw: %11'},
+  {h:'El karşılaşmaları (all-in)',p:'Çift vs iki overcard (22 vs AK): yaklaşık <b>%52 / %48</b>, yazı tura.<br>Büyük çift vs küçük çift (KK vs 77): <b>%80 / %20</b>.<br>Domine el (AK vs AQ): <b>%74 / %26</b>.<br>İki büyük kart vs iki küçük (AK vs 87): yaklaşık %60 / %40.'},
+  {h:'Flop\'tan river\'a tamamlanma',p:'Flush draw: %35 (turn\'den river\'a %20)<br>Açık uçlu: %31 (tek kart %17)<br>Gutshot: %17 (tek kart %9)<br>Flush draw + açık uçlu: %54 (tek kart %33)'}
+ ],q:[
+  {q:'Cep çiftinle flop\'ta set yapma olasılığı?',o:['%6','%12','%25'],a:1,w:'Yaklaşık %12, 8 flop\'ta 1. Set mining\'in temeli bu sayı.'},
+  {q:'QQ vs AK all-in. Durum?',o:['QQ çok önde (%80)','Yaklaşık yazı tura','AK önde'],a:1,w:'Çift vs iki overcard: QQ yaklaşık %54, AK %46. Yazı turaya yakın.'},
+  {q:'AQ vs AK all-in. AQ\'nun şansı?',o:['%26','%45','%10'],a:0,w:'Domine el yaklaşık %26 kazanır.'}
+ ]},
+ {s:1,t:'Rakibin istatistiğini tutmak',c:[
+  {h:'VPIP',p:'<b>VPIP</b>: oyuncunun gönüllü olarak pota para koyduğu ellerin yüzdesi (call ya da raise; blind koymak sayılmaz).<br><br>Bir oyuncu 20 elde 10 kez pota girdiyse VPIP %50. Haftalık oyununda her oyuncu için kafadan sayabilirsin.'},
+  {h:'PFR',p:'<b>PFR</b>: preflop\'ta raise ettiği ellerin yüzdesi. 20 elde 2 kez raise ettiyse PFR %10.<br><br>VPIP ile PFR arasındaki fark ne kadar büyükse oyuncu o kadar pasif: girdiği ellerin çoğunu limp ya da call ile oynuyor.'},
+  {h:'Sayılardan oyuncu tipine',p:'VPIP %15\'ten az: <b>nit</b>. Az el oynar, oynadığında güçlüdür.<br>VPIP %18-25, PFR yakın: <b>sıkı-agresif</b>, iyi oyuncu.<br>VPIP %30+, PFR %25+: <b>LAG</b>, çok blöf yapar.<br>VPIP %40+, PFR %10 altı: <b>calling station / balık</b>. Değer bet yap, blöf yapma.<br><br>Yaklaşık 20-30 el izledikten sonra bu sayılar fikir vermeye başlar.'}
+ ],q:[
+  {q:'Bir oyuncu 20 elde 12 kez pota girdi, 1 kez raise etti. VPIP ve PFR?',o:['%60 / %5','%12 / %1','%40 / %20'],a:0,w:'12 ÷ 20 = %60 VPIP, 1 ÷ 20 = %5 PFR.'},
+  {q:'VPIP %60, PFR %5 olan oyuncu hangi tip?',o:['Nit','LAG','Calling station / balık'],a:2,w:'Çok el oynuyor, neredeyse hiç raise etmiyor: pasif ve gevşek.'},
+  {q:'Bu oyuncuya karşı en kârlı strateji?',o:['Sık blöf','Değer bet, az blöf','Onunla pota girmemek'],a:1,w:'Fold etmeyen birine blöf işlemez. Ama zayıf elleriyle call ettiği için değer bet\'ler çok para kazandırır.'}
+ ]}
+);
+
+/* calc drill */
+const SF={1:"'e",2:"'ye",3:"'e",4:"'e",5:"'e",6:"'ya",7:"'ye",8:"'e",9:"'a",10:"'a",11:"'e"};const xe=n=>n+SF[n]+' 1';
+const r5=x=>Math.round(x);
+function newCalc(){const T=pick(['eq','po','odds','combo','ev']);let q,opts,a,w;
+  if(T==='eq'){const d=pick(DR),one=d.turn||Math.random()<.5,o=d.o;const ex=one?o/46:1-((47-o)*(46-o))/(47*46);const c=r5(ex*100);
+    q=`${d.n}: ${o} out. ${one?'Tek kart gelecek':'Flop\'ta all-in, iki kart gelecek'}. Yaklaşık equity?`;
+    const alt=one?r5(ex*200):r5(ex*50);opts=[c,alt===c?c+8:alt,Math.max(2,c-7)];a=0;
+    w=one?`${o} × 2 ≈ %${o*2}. Gerçek: ${o} ÷ 46 = %${(ex*100).toFixed(1)}.`:`${o} × 4${o>8?` − (${o} − 8)`:''} ≈ %${o>8?4*o-(o-8):4*o}. Gerçek: %${(ex*100).toFixed(1)}.`;
+    opts=opts.map(x=>'%'+x)}
+  else if(T==='po'){const P=pick([20,30,40,50,60,80,100,120]),f=pick([.25,.33,.5,.66,.75,1]),b=Math.max(5,Math.round(P*f/5)*5);const c=r5(b/(P+2*b)*100),d1=r5(b/(P+b)*100),d2=r5(b/P*100);
+    q=`Pot ${P}, rakip ${b} bet etti. Call için gereken equity?`;opts=['%'+c,'%'+(d1===c?c+6:d1),'%'+(d2===c||d2===d1?c+12:d2)];a=0;
+    w=`${b} ÷ (${P} + ${b} + ${b}) = ${b} ÷ ${P+2*b} = %${c}.`}
+  else if(T==='odds'){const [p,x]=pick([[50,1],[33,2],[25,3],[20,4],[17,5],[10,9]]);
+    if(Math.random()<.5){q=`%${p} kazanma şansı kaça 1 eder?`;opts=[xe(x),xe(x+1),xe(x===1?x+2:x-1)];w=`(100 − ${p}) ÷ ${p} ≈ ${x}. Yani ${xe(x)}.`}
+    else{q=`"${xe(x)}" oran yüzde kaç eder?`;opts=['%'+p,'%'+r5(100/x),'%'+(p+10)];if(opts[1]===opts[0])opts[1]='%'+(p-5);w=`1 ÷ (${x} + 1) = %${p}.`}a=0}
+  else if(T==='combo'){const L=[['AA kaç kombinasyon?','6',['4','12'],'Her cep çifti 6 kombinasyon.'],['AKs kaç kombinasyon?','4',['6','16'],'Suited eller 4 kombinasyon, her renk için bir tane.'],['AKo kaç kombinasyon?','12',['16','6'],'Offsuit eller 4 × 3 = 12 kombinasyon.'],['Board\'da bir A var. AA kaç kombinasyon?','3',['6','1'],'3 as kaldı, 2\'li seçim: 3.'],['Board\'da bir A var. AK kaç kombinasyon?','12',['16','9'],'3 as × 4 kral = 12.'],['Elinde bir K, board\'da bir K var. KK kaç kombinasyon?','1',['3','6'],'Sadece 2 K kaldı: tek kombinasyon.'],['Board\'da ve elinde K yok. KQ toplam kaç kombinasyon?','16',['12','4'],'4 kral × 4 kız = 16 (4 suited + 12 offsuit).']];
+    const l=pick(L);q=l[0];opts=[l[1],...l[2]];a=0;w=l[3]}
+  else{const P=pick([40,60,80,100]),b=pick([.5,.75,1].map(f=>Math.round(P*f/10)*10)),e=pick([20,25,30,40,50]);const ev=r5(e/100*(P+b)-(1-e/100)*b);
+    q=`Pot ${P}, rakip ${b} bet etti. Equity'in %${e}. Call'un EV'si kaç?`;const s=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+    const o2=[...new Set([ev,-ev,ev+b/2,ev-b/2,ev+10].map(r5))].slice(0,3);opts=o2.map(s);a=0;
+    w=`Kazanırsan ${P} + ${b} = ${P+b} alırsın, kaybedersen ${b} gider.<br>EV = ${e/100} × ${P+b} − ${(1-e/100).toFixed(2).replace(/0$/,'')} × ${b} = ${s(ev)}. ${ev>0?'Call kârlı.':ev<0?'Call para kaybettirir.':'Başa baş.'}`}
+  const idx=shuffle([0,1,2]);S.calc={q,opts:idx.map(i=>opts[i]),a:idx.indexOf(a),w,pick:null}}
+function renderCalc(){if(!S.calc)newCalc();const c=S.calc,done=c.pick!==null;
+  $('oddsBody').innerHTML=`<div class="lcard"><h3>${c.q}</h3><div class="opts">${c.opts.map((o,k)=>`<button class="opt${done?(k===c.a?' ok':k===c.pick?' no':' dim'):''}" data-cq="${k}"${done?' disabled':''}>${o}</button>`).join('')}</div>
+  ${done?`<div class="fb ${c.pick===c.a?'good':'bad'}"><h3>${c.pick===c.a?'Doğru':'Doğrusu: '+c.opts[c.a]}</h3><p>${c.w}</p><button class="next" id="calcNext">Sonraki soru</button></div>`:''}</div>
+  <p class="note">Karışık sorular: equity, pot oranı, oran çevirme, kombinasyon ve EV. Takılırsan Öğren sekmesindeki Poker matematiği ünitelerine dön.</p>`;link($('oddsBody'))}
+
+/* persistence: localStorage + account db */
+const core=()=>({ld:[...LD],st,learn:{u:S.learn.u,i:S.learn.i},post:{order:S.post.order,i:S.post.i},om:S.om||'hesap',tab:S.tab});
+function applyP(r){if(!r)return;
+  if(Array.isArray(r.ld)){LD.length=0;r.ld.forEach(x=>{if(Number.isInteger(x)&&x>=0&&x<U.length&&!LD.includes(x))LD.push(x)})}
+  if(r.st)st=Object.assign(def(),r.st);
+  if(r.learn){const u=r.learn.u;S.learn={u:Number.isInteger(u)&&u>=0&&u<U.length?u:null,i:Math.max(0,r.learn.i|0),pick:null}}
+  if(r.post&&Array.isArray(r.post.order)&&r.post.order.length===SC.length){S.post={order:r.post.order,i:Math.max(0,r.post.i|0),pick:null}}
+  if(r.om==='karar'||r.om==='hesap')S.om=r.om;
+  if(TABS.includes(r.tab))S.tab=r.tab;
+  save();saveL()}
+let localT=0,lastC='';
+try{const r=JSON.parse(localStorage.getItem('hc.all'));if(r){applyP(r);localT=r.t||0}}catch(e){}
+lastC=JSON.stringify(core());
+let DB=null,busy=false,pend=false;
+function push(){if(!DB)return;if(busy){pend=true;return}busy=true;
+  Promise.resolve(DB.set(Object.assign(core(),{t:localT}))).catch(()=>{}).finally(()=>{busy=false;if(pend){pend=false;push()}})}
+function persist(){const c=JSON.stringify(core());if(c===lastC)return;lastC=c;localT=Date.now();
+  try{localStorage.setItem('hc.all',JSON.stringify(Object.assign(core(),{t:localT})))}catch(e){}push()}
+(async()=>{try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const ref=db.doc('data/users/'+id+'/progress');
+  const snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j('timeout'),10000))]);
+  if(snap.metadata&&snap.metadata.fromCache)return;
+  DB=ref;
+  if(snap.exists){const r=snap.data();
+    if((r.t||0)>localT){applyP(r);localT=r.t;lastC=JSON.stringify(core());try{localStorage.setItem('hc.all',JSON.stringify(Object.assign(core(),{t:localT})))}catch(e){}renderStats();go(S.tab)}
+    else if(localT>(r.t||0))push()}
+  else if(localT>0)push()}catch(e){}})();
+document.addEventListener('click',()=>setTimeout(persist,0));
+addEventListener('pagehide',persist);
+
+function start(d){if(d&&d.S){S=Object.assign(S,d.S)}
+  renderGloss();renderTells();document.querySelectorAll('#dersler details:not(.gloss)>div').forEach(link);renderStats();const h0=location.hash.slice(1);go(TABS.includes(h0)?h0:(localT?S.tab:'dersler'))}
+window.claude?.hot?.snapshot?.(()=>({S}));
+try{if(!window.claude&&window.top===window&&location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
